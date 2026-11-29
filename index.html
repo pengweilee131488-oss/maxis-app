@@ -1396,6 +1396,7 @@ window.openHandoverModal = async function() {
             }
         });
         document.getElementById('handoverStockList').innerHTML = html || `<p class="text-gray-400 text-xs">${t('noStockMsg')}</p>`;
+    } catch(e) {   // 👈 看到了吗？这个 catch 就是救命稻草！
         document.getElementById('handoverStockList').innerHTML = `<p class="text-red-500 text-xs">加载失败</p>`;
     }
     calculateHandover();
