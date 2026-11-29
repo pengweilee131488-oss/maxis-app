@@ -368,7 +368,7 @@
         const translations = {
             zh: {
                 subtitle: "团队监控与业绩系统", email: "电子邮件", password: "密码", loginBtn: "登 录", logout: "退出",
-                addStaff: "👤 添加员工", stockBtn: "📦 库存页面", notesBtn: "📝 记事本", excelBtn: "📥 Excel", clearBtn: "🗑️ 清空本月",
+                addStaff: "👤 添加员工", stockBtn: "📦 库存页面", notesBtn: "📝 记事本", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", openFloatLabel: "早班开店备用金 (Opening Float) RM", actualCashLabel: "你实际点数抽屉里有多少现金？RM", stockAuditTitle: "📦 库存盘点核对", stockAuditDesc: "请如实输入当前实际库存。若与系统不符，将无法交班。", excelBtn: "📥 Excel", clearBtn: "🗑️ 清空本月",
                 salesSummary: "💰 今日销售 Summary", teamRank: "👥 团队今日业绩榜", myKpiTitle: "🎯 我的本月 KPI", newActivation: "New Activation (新注册)",
                 historyTitle: "📋 今日补录记录", entryTitle: "➕ 补录数据", bizType: "业务类型 *", planName: "套餐名称 (如 Plan 69) *",
                 custPhone: "客户手机号 *", custIc: "客户 IC / 护照 *", amount: "交易金额 (RM) *",
@@ -394,7 +394,7 @@
             },
             en: {
                 subtitle: "Team Monitoring & Performance", email: "Email", password: "Password", loginBtn: "Login", logout: "Logout",
-                addStaff: "👤 Add Staff", stockBtn: "📦 Stock Page", notesBtn: "📝 Notes", excelBtn: "📥 Excel", clearBtn: "🗑️ Clear Month",
+                addStaff: "👤 Add Staff", stockBtn: "📦 Stock Page", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", openFloatLabel: "Opening Float RM", actualCashLabel: "Actual Cash in Drawer? RM", stockAuditTitle: "📦 Stock Audit", stockAuditDesc: "Enter actual stock. Handover blocked if mismatch.", 
                 salesSummary: "💰 Today Sales Summary", teamRank: "👥 Team Ranking Today", myKpiTitle: "🎯 My KPI This Month", newActivation: "New Activation",
                 historyTitle: "📋 Today's Records", entryTitle: "➕ Entry Data", bizType: "Business Type *", planName: "Plan Name *",
                 custPhone: "Customer Phone *", custIc: "Customer IC / Passport *", amount: "Amount (RM) *",
@@ -420,7 +420,7 @@
             },
             ms: {
                 subtitle: "Sistem Pemantauan & Prestasi", email: "Emel", password: "Kata Laluan", loginBtn: "Log Masuk", logout: "Log Keluar",
-                addStaff: "👤 Tambah Staf", stockBtn: "📦 Halaman Stok", notesBtn: "📝 Nota", excelBtn: "📥 Excel", clearBtn: "🗑️ Kosong Bulan",
+                addStaff: "👤 Tambah Staf", stockBtn: "📦 Halaman Stok", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", openFloatLabel: "Wang Tunai Pembukaan RM", actualCashLabel: "Jumlah tunai sebenar dalam laci? RM", stockAuditTitle: "📦 Audit Stok", stockAuditDesc: "Masukkan stok sebenar. Serah tugas disekat jika tidak padan.", 
                 salesSummary: "💰 Ringkasan Jualan Hari Ini", teamRank: "👥 Kedudukan Pasukan Hari Ini", myKpiTitle: "🎯 KPI Saya Bulan Ini", newActivation: "Aktivasi Baru",
                 historyTitle: "📋 Rekod Hari Ini", entryTitle: "➕ Data Entri", bizType: "Jenis Perniagaan *", planName: "Nama Pelan *",
                 custPhone: "Telefon Pelanggan *", custIc: "IC / Pasport Pelanggan *", amount: "Jumlah (RM) *",
@@ -1368,10 +1368,37 @@ window.editStaffKpi = async function() {
     }
 };
 
-// 1. 打开交班弹窗
-window.openHandoverModal = function() {
-    document.getElementById('handoverFloat').value = 200;
+// 1. 打开交班弹窗并加载库存
+window.openHandoverModal = async function() {
+    document.getElementById('handoverOpenFloat').value = 200; 
+    document.getElementById('handoverActualCash').value = "";
     document.getElementById('handoverModal').classList.remove('hidden');
+    document.getElementById('handoverStockList').innerHTML = `<p class="text-gray-400 text-xs">加载库存中...</p>`;
+    
+    try {
+        const snap = await getDocs(collection(db, "inventory"));
+        let html = "";
+        snap.forEach(d => {
+            const data = d.data();
+            // 只盘点手机和SIM卡
+            if(data.type === 'phone' || data.type === 'sim') {
+                const currentQty = data.outletQty || 0;
+                html += `
+                    <div class="flex justify-between items-center bg-gray-50 p-2 rounded border">
+                        <div class="flex flex-col">
+                            <span class="font-bold text-xs text-gray-700">${data.model}</span>
+                            <span class="text-[10px] text-gray-500">系统: ${currentQty}</span>
+                        </div>
+                        <input type="number" class="stock-audit-input w-16 p-1 border rounded text-center font-bold" 
+                               data-id="${d.id}" data-system-qty="${currentQty}" value="${currentQty}" oninput="calculateHandover()">
+                    </div>
+                `;
+            }
+        });
+        document.getElementById('handoverStockList').innerHTML = html || `<p class="text-gray-400 text-xs">暂无库存</p>`;
+    } catch(e) {
+        document.getElementById('handoverStockList').innerHTML = `<p class="text-red-500 text-xs">加载失败</p>`;
+    }
     calculateHandover();
 };
 
@@ -1380,46 +1407,92 @@ window.closeHandoverModal = function() {
     document.getElementById('handoverModal').classList.add('hidden');
 };
 
-// 3. 计算应上交金额
+// 3. 实时计算金额与对比
 window.calculateHandover = function() {
-    const todayCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
-    const todayCash = parseFloat(todayCashStr) || 0;
-    const floatAmount = parseFloat(document.getElementById('handoverFloat').value) || 0;
-    
-    document.getElementById('handoverCashTotal').innerText = `RM ${todayCash.toFixed(2)}`;
-    
-    let toSubmit = todayCash - floatAmount;
-    if (toSubmit < 0) toSubmit = 0;
-    
-    document.getElementById('handoverToSubmit').innerText = `RM ${toSubmit.toFixed(2)}`;
+    const systemCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
+    const systemCash = parseFloat(systemCashStr) || 0;
+    document.getElementById('handoverSystemCash').innerText = `RM ${systemCash.toFixed(2)}`;
+
+    const openFloat = parseFloat(document.getElementById('handoverOpenFloat').value) || 0;
+    const actualInput = document.getElementById('handoverActualCash').value;
+    const resultSpan = document.getElementById('handoverToSubmit');
+    const diffMsg = document.getElementById('handoverDiffMsg');
+
+    // 算钱
+    if(actualInput !== "") {
+        const actualCash = parseFloat(actualInput) || 0;
+        let realSubmit = actualCash - openFloat;
+        if (realSubmit < 0) realSubmit = 0;
+        resultSpan.innerText = `RM ${realSubmit.toFixed(2)}`;
+        
+        let diff = systemCash - realSubmit;
+        if (diff !== 0) {
+            diffMsg.classList.remove('hidden');
+            diffMsg.innerText = diff > 0 ? `⚠️ 现金少了 RM ${diff.toFixed(2)}` : `⚠️ 现金多了 RM ${Math.abs(diff).toFixed(2)}`;
+        } else {
+            diffMsg.classList.add('hidden');
+        }
+    }
+
+    // 算库存（如果数字不对，输入框变红）
+    const inputs = document.querySelectorAll('.stock-audit-input');
+    inputs.forEach(input => {
+        const sysQty = parseFloat(input.getAttribute('data-system-qty'));
+        const actualQty = parseFloat(input.value) || 0;
+        if(sysQty !== actualQty) {
+            input.classList.add('border-red-500', 'bg-red-50');
+        } else {
+            input.classList.remove('border-red-500', 'bg-red-50');
+        }
+    });
 };
 
-// 4. 提交交班记录
+// 4. 提交（强制拦截库存不符）
 window.submitHandover = async function() {
-    const todayCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
-    const todayCash = parseFloat(todayCashStr) || 0;
-    const floatAmount = parseFloat(document.getElementById('handoverFloat').value) || 0;
-    let toSubmit = todayCash - floatAmount;
-    if (toSubmit < 0) toSubmit = 0;
-
-    if (todayCash === 0) {
-        alert("你今天还没有收到任何现金，不需要交班哦！");
+    const systemCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
+    const systemCash = parseFloat(systemCashStr) || 0;
+    const openFloat = parseFloat(document.getElementById('handoverOpenFloat').value) || 0;
+    const actualInput = document.getElementById('handoverActualCash').value;
+    
+    if (actualInput === "") {
+        alert("请输入你实际点数的抽屉现金总额！");
         return;
     }
 
-    if(!confirm(`确认交班吗？\n你应上交：RM ${toSubmit.toFixed(2)}`)) return;
+    // 库存拦截器：如果数字不对，直接报错退回
+    const inputs = document.querySelectorAll('.stock-audit-input');
+    let stockErrors = [];
+    inputs.forEach(input => {
+        const sysQty = parseFloat(input.getAttribute('data-system-qty'));
+        const actualQty = parseFloat(input.value) || 0;
+        if(sysQty !== actualQty) {
+            stockErrors.push(`型号缺失 (系统: ${sysQty}, 实际: ${actualQty})`);
+        }
+    });
+
+    if (stockErrors.length > 0) {
+        alert(`⚠️ 无法交班！以下库存数量不匹配：\n\n${stockErrors.join('\n')}\n\n请联系 Boss 核实更正库存后再交班。`);
+        return;
+    }
+
+    const actualCash = parseFloat(actualInput) || 0;
+    let realSubmit = actualCash - openFloat;
+    if (realSubmit < 0) realSubmit = 0;
+
+    if(!confirm(`确认交班吗？\n应上交：RM ${realSubmit.toFixed(2)}\n库存已核对无误。`)) return;
 
     try {
         await addDoc(collection(db, "handovers"), {
             staffName: currentUserData.name,
             staffEmail: auth.currentUser.email,
-            totalCash: todayCash,
-            floatKept: floatAmount,
-            amountSubmitted: toSubmit,
+            systemCash: systemCash,
+            openFloat: openFloat,
+            actualCash: actualCash,
+            amountSubmitted: realSubmit,
+            difference: systemCash - realSubmit,
             createdAt: serverTimestamp()
         });
-        
-        alert("✅ 交班记录已保存！请把大钞交给 Boss。");
+        alert("✅ 交班记录已保存！");
         closeHandoverModal();
     } catch(e) {
         alert("交班失败: " + e.message);
@@ -1444,20 +1517,44 @@ window.submitHandover = async function() {
     </div>
 <!-- 交班结账弹窗 -->
 <div id="handoverModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto">
         <h2 class="text-xl font-bold text-maxis mb-4" data-i18n="handoverTitle">💵 交班结账</h2>
-        <div class="space-y-4">
-            <div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-800 border border-blue-200">
-                <span data-i18n="todayCashDesc">你今天一共收到了</span> <span class="font-bold text-lg" id="handoverCashTotal">RM 0.00</span> <span data-i18n="cashUnit">现金</span>。
-            </div>
+        
+        <div class="space-y-4 text-sm">
+            <!-- 1. Opening Float 备用金 -->
             <div>
-                <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="floatDesc">抽屉预留零钱 (Float) RM</label>
-                <input type="number" id="handoverFloat" value="200" class="w-full p-3 border rounded-lg font-bold text-lg" oninput="calculateHandover()">
+                <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="openFloatLabel">早班开店备用金 (Opening Float) RM</label>
+                <input type="number" id="handoverOpenFloat" value="200" class="w-full p-2 border rounded-lg font-bold" oninput="calculateHandover()">
             </div>
-            <div class="bg-green-50 p-3 rounded-lg text-sm text-green-800 border border-green-200">
-                <span data-i18n="submitDesc">你应交给老板/主管的大钞：</span><br>
+
+            <!-- 系统记录金额 -->
+            <div class="bg-blue-50 p-3 rounded-lg text-blue-800 border border-blue-200">
+                <span data-i18n="todayCashDesc">系统记录今日收现金：</span> 
+                <span class="font-bold text-lg" id="handoverSystemCash">RM 0.00</span>
+            </div>
+
+            <!-- 2. Closing $$ 实际清点现金 -->
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="actualCashLabel">你实际点数抽屉里有多少现金？RM</label>
+                <input type="number" id="handoverActualCash" class="w-full p-2 border rounded-lg font-bold text-lg" placeholder="0.00" oninput="calculateHandover()">
+            </div>
+
+            <!-- 最终结果 -->
+            <div class="bg-green-50 p-3 rounded-lg text-sm text-green-800 border border-green-200" id="handoverResultDiv">
+                <span data-i18n="submitDesc">应交给老板/主管的大钞：</span><br>
                 <span class="font-bold text-2xl" id="handoverToSubmit">RM 0.00</span>
             </div>
+            <div id="handoverDiffMsg" class="text-red-500 text-xs font-bold hidden"></div>
+
+            <!-- 3. 库存盘点部分 -->
+            <div class="border-t pt-3 mt-3">
+                <h3 class="font-bold text-gray-800 mb-2" data-i18n="stockAuditTitle">📦 库存盘点核对</h3>
+                <p class="text-xs text-gray-500 mb-2" data-i18n="stockAuditDesc">请如实输入当前实际库存。若与系统不符，将无法交班。</p>
+                <div id="handoverStockList" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                    <!-- JS 会动态把库存输入框插到这里 -->
+                </div>
+            </div>
+
             <div class="flex space-x-2 mt-4">
                 <button onclick="closeHandoverModal()" class="w-1/2 bg-gray-200 py-3 rounded-lg font-bold" data-i18n="cancel">取消</button>
                 <button onclick="submitHandover()" class="w-1/2 bg-maxis text-white py-3 rounded-lg font-bold" data-i18n="confirmSubmit">确认交班</button>
