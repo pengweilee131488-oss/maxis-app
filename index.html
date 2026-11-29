@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00A651">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+    <title>Maxis 门店系统 v4.5 最终版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-maxis { background-color: #00A651; }
+        .text-maxis { color: #00A651; }
+        .border-maxis { border-color: #00A651; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-100 h-full">
+
+    <!-- 1. 登录页面 -->
+    <div id="loginSection" class="flex items-center justify-center h-screen">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-maxis">Maxis Center Point</h1>
+                <p class="text-gray-500 mt-2" data-i18n="subtitle">团队监控与业绩系统</p>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="email">电子邮件</label>
+                    <input type="email" id="loginEmail" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-maxis" placeholder="boss@maxis.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="password">密码</label>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-maxis" placeholder="••••••••">
+                </div>
+                <button onclick="login()" id="loginBtn" class="w-full bg-maxis text-white font-bold py-3 rounded-lg hover:bg-green-700 transition" data-i18n="loginBtn">登 录</button>
+            </div>
+            <p id="msg" class="text-red-500 text-sm text-center mt-4 hidden font-bold"></p>
+        </div>
+    </div>
+
+    <!-- 2. 主页面 Dashboard -->
+    <div id="dashboardSection" class="hidden h-screen overflow-y-auto pb-24">
+        <header class="bg-maxis text-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold">Maxis Sabah CP</h1>
+                <p class="text-xs text-green-100">Hi, <span id="userNameDisplay">User</span> 👋 (<span id="roleDisplay">Staff</span>)</p>
+            </div>
+            <div class="flex items-center space-x-1.5 text-xs sm:text-sm flex-wrap justify-end gap-y-1">
+                <button onclick="openStaffModal()" id="addStaffBtn" class="hidden bg-white text-maxis px-2 py-1.5 rounded font-bold hover:bg-gray-100" data-i18n="addStaff">👤 Add Staff</button>
+                <button onclick="openStockPage()" id="stockBtn" class="hidden bg-white text-maxis px-2 py-1.5 rounded font-bold hover:bg-gray-100" data-i18n="stockBtn">📦 Stock Page</button>
+                <button onclick="openHandoverModal()" class="bg-blue-600 text-white px-2 py-1.5 rounded font-bold hover:bg-blue-700" data-i18n="handoverBtn">💵 交班</button>
+                <button onclick="openNotesModal()" class="bg-yellow-500 text-white px-2 py-1.5 rounded font-bold hover:bg-yellow-600" data-i18n="notesBtn">📝 Notes</button>
+                <button onclick="exportToExcel()" class="bg-white text-maxis px-2 py-1.5 rounded font-bold hover:bg-gray-100" title="导出Excel" data-i18n="excelBtn">📥 Excel</button>
+                <button onclick="clearDataByMonth()" id="clearBtn" class="hidden bg-red-500 text-white px-2 py-1.5 rounded font-bold hover:bg-red-600" title="按月清空" data-i18n="clearBtn">🗑️ 清空</button>
+                <button onclick="toggleLanguage()" class="bg-green-600 text-white px-2 py-1.5 rounded font-bold hover:bg-green-700">🌐 <span id="langLabel">EN</span></button>
+                <button onclick="logout()" class="bg-white text-maxis px-2 py-1.5 rounded font-bold" data-i18n="logout">退出</button>
+            </div>
+        </header>
+
+        <div class="p-4 max-w-md mx-auto space-y-4">
+            <!-- 销售 Summary -->
+            <div class="bg-white rounded-xl shadow p-4 border-l-4 border-maxis">
+                <h2 class="font-bold text-gray-800 mb-1" data-i18n="salesSummary">💰 今日销售 Summary</h2>
+                <div class="flex items-end justify-between mb-2">
+                    <p class="text-3xl font-bold text-maxis" id="todaySalesDisplay">RM 0.00</p>
+                    <p class="text-sm text-gray-500"><span id="todayOrdersDisplay">0</span> <span data-i18n="unitOrder">笔</span></p>
+                </div>
+                <div class="flex justify-between text-xs text-gray-600 border-t pt-2">
+                    <span>💵 Cash: <span id="cashTotal" class="font-bold">RM 0</span></span>
+                    <span>📱 QR: <span id="qrTotal" class="font-bold">RM 0</span></span>
+                    <span>💳 Card: <span id="cardTotal" class="font-bold">RM 0</span></span>
+                </div>
+            </div>
+
+            <!-- Flexi 余额卡片 -->
+            <div class="bg-blue-50 rounded-xl shadow p-4 border-l-4 border-blue-500">
+                <h2 class="font-bold text-blue-800 mb-2" data-i18n="myFlexiCard">💳 全店 Flexi 库存余额</h2>
+                <div class="flex justify-between items-center bg-white p-2 rounded-lg border border-blue-100 mb-2">
+                    <span class="text-sm font-bold text-gray-600">Prepaid Flexi</span>
+                    <span class="text-2xl font-bold text-blue-600" id="homePrepaidDisplay">RM 0.00</span>
+                </div>
+                <div class="flex justify-between items-center bg-white p-2 rounded-lg border border-blue-100">
+                    <span class="text-sm font-bold text-gray-600">Postpaid Flexi</span>
+                    <span class="text-2xl font-bold text-blue-600" id="homePostpaidDisplay">RM 0.00</span>
+                </div>
+            </div>
+
+            <!-- 团队业绩排行榜 -->
+            <div class="bg-white rounded-xl shadow p-4">
+                <h2 class="font-bold text-gray-800 mb-2" data-i18n="teamRank">👥 团队今日业绩榜</h2>
+                <div id="teamRankingList" class="space-y-2 text-sm"></div>
+            </div>
+
+            <!-- 我的 KPI -->
+            <div class="bg-white rounded-xl shadow p-4">
+                <h2 class="font-bold text-gray-800 mb-2" data-i18n="myKpiTitle">🎯 我的本月 KPI</h2>
+                <div class="flex justify-between text-sm mb-1">
+                    <span data-i18n="newActivation">New Activation (新注册)</span>
+                    <span class="font-bold text-maxis" id="kpiCountDisplay">0 / 30</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-1">
+                    <div id="kpiProgressBar" class="bg-maxis h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 历史记录列表 -->
+            <div class="bg-white rounded-xl shadow p-4">
+                <h2 class="font-bold text-gray-800 mb-2" data-i18n="historyTitle">📋 今日补录记录</h2>
+                <div id="historyList" class="space-y-3 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 悬浮的“补录”按钮 -->
+    <button id="addBtn" onclick="openEntryForm()" class="hidden fixed bottom-6 right-6 bg-maxis text-white rounded-full w-16 h-16 shadow-2xl flex items-center justify-center text-3xl hover:bg-green-700 transition z-20">+</button>
+    
+    <!-- 4. 补录表单弹窗 -->
+    <div id="entryFormSection" class="hidden fixed inset-0 bg-black bg-opacity-50 z-30 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-xl font-bold text-maxis" data-i18n="entryTitle">➕ 补录数据</h2>
+                <button onclick="closeEntryForm()" class="text-gray-500 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="bizType">业务类型 *</label>
+                    <select id="entryBizType" onchange="toggleCustomerFields()" class="w-full p-3 border rounded-lg bg-gray-50">
+                        <option value="new_line" data-i18n="optNewLine">New Activation (新线)</option>
+                        <option value="new_fibre" data-i18n="optNewFibre">New Fibre (新光纤)</option>
+                        <option value="change_plan" data-i18n="optChangePlan">Change of Plan (换配套)</option>
+                        <option value="renewal" data-i18n="optRenewal">Renewal (续约)</option>
+                        <option value="pay_bill" data-i18n="optPayBill">Pay Bill (缴付账单)</option>
+                        <option value="stock_balance" data-i18n="optStock">Stock Balance (库存结余)</option>
+                        <option value="boss_transfer" data-i18n="optTransfer">Boss Transfer (老板转账)</option>
+                    </select>
+                </div>
+
+                <div id="payBillFlexiDiv" class="hidden bg-green-50 p-3 rounded-lg border border-green-200">
+                    <label class="block text-sm font-bold text-green-800 mb-2" data-i18n="deductFlexi">扣减 Flexi 余额 *</label>
+                    <div class="flex items-center space-x-2 mb-2">
+                        <select id="entryFlexiType" class="flex-1 p-2 border rounded text-sm">
+                            <option value="postpaid" data-i18n="flexiPostpaid">Postpaid Flexi</option>
+                            <option value="prepaid" data-i18n="flexiPrepaid">Prepaid Flexi</option>
+                        </select>
+                    </div>
+                    <p class="text-xs text-green-600" data-i18n="deductFlexiHint">将从上方填写的「交易金额」中自动扣减对应的 Flexi 库存</p>
+                </div>
+
+                <div id="planNameDiv" class="hidden">
+                    <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="planName">套餐名称 (如 Plan 69, Fibre 300) *</label>
+                    <input type="text" id="entryPlanName" class="w-full p-3 border rounded-lg" placeholder="Plan 69">
+                </div>
+                <div id="customerPhoneDiv" class="hidden">
+                    <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="custPhone">客户手机号 *</label>
+                    <input type="text" id="entryPhone" class="w-full p-3 border rounded-lg" placeholder="0123456789">
+                </div>
+                <div id="customerIcDiv" class="hidden">
+                    <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="custIc">客户 IC / 护照 *</label>
+                    <input type="text" id="entryIc" class="w-full p-3 border rounded-lg" placeholder="901231-12-1234">
+                </div>
+
+                <div class="border-t pt-3">
+                    <p class="text-xs font-bold text-gray-500 mb-2" data-i18n="stockDeductSection">📦 卖出门店库存 (可留空)</p>
+                    
+                    <div id="deviceStockDiv" class="hidden items-center justify-between bg-blue-50 p-2 rounded-lg border border-blue-200 mb-2">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-blue-800" data-i18n="takePhone">📱 拿手机 (台)</label>
+                            <select id="entryDeviceModel" class="mt-1 p-1.5 border rounded w-full text-xs"></select>
+                        </div>
+                        <input type="number" id="entryDeviceQty" value="0" min="0" class="w-16 ml-2 p-1.5 border rounded text-center font-bold">
+                    </div>
+
+                    <div id="simStockDiv" class="hidden items-center justify-between bg-purple-50 p-2 rounded-lg border border-purple-200 mb-2">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-purple-800" data-i18n="takeSim">📶 拿 SIM 卡 (张)</label>
+                            <select id="entrySimModel" class="mt-1 p-1.5 border rounded w-full text-xs"></select>
+                        </div>
+                        <input type="number" id="entrySimQty" value="0" min="0" class="w-16 ml-2 p-1.5 border rounded text-center font-bold">
+                    </div>
+
+                    <div id="flexiStockDiv" class="hidden items-center justify-between bg-green-50 p-2 rounded-lg border border-green-200">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-green-800" data-i18n="takeFlexi">💳 卖 Flexi (RM)</label>
+                            <select id="entryFlexiSaleType" class="mt-1 p-1.5 border rounded w-full text-xs">
+                                <option value="prepaid" data-i18n="flexiPrepaid">Prepaid Flexi</option>
+                                <option value="postpaid" data-i18n="flexiPostpaid">Postpaid Flexi</option>
+                            </select>
+                        </div>
+                        <input type="number" id="entryFlexiQty" value="0" min="0" class="w-16 ml-2 p-1.5 border rounded text-center font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="amount">交易金额 (RM) *</label>
+                    <input type="number" step="0.01" id="entryAmount" class="w-full p-3 border rounded-lg font-bold text-lg" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="payMethod">收款方式 *</label>
+                    <div class="flex space-x-2">
+                        <label class="flex-1 border p-2 rounded-lg text-center cursor-pointer hover:bg-gray-50">
+                            <input type="radio" name="pay" value="cash" checked class="mr-1"> <span data-i18n="cash">现金</span>
+                        </label>
+                        <label class="flex-1 bg-gray-50 border p-2 rounded-lg text-center cursor-pointer hover:bg-gray-100">
+                            <input type="radio" name="pay" value="qr" class="mr-1"> <span data-i18n="qr">QR</span>
+                        </label>
+                        <label class="flex-1 border p-2 rounded-lg text-center cursor-pointer hover:bg-gray-50">
+                            <input type="radio" name="pay" value="card" class="mr-1"> <span data-i18n="card">卡</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex space-x-2 mt-6">
+                    <button onclick="copyLastCustomer()" class="w-1/3 bg-gray-200 text-gray-700 font-bold py-4 rounded-lg hover:bg-gray-300" data-i18n="copyBtn">复制上单</button>
+                    <button onclick="submitEntry()" id="submitBtn" class="w-2/3 bg-maxis text-white font-bold py-4 rounded-lg shadow-lg hover:bg-green-700 transition" data-i18n="submitBtn">✅ 确认提交</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 添加员工弹窗 -->
+    <div id="staffModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+            <h2 class="text-xl font-bold text-maxis mb-4" data-i18n="addStaffTitle">👤 添加新员工</h2>
+            <div class="space-y-3">
+                <input type="text" id="newStaffName" placeholder="员工名字 (如 Ali)" class="w-full p-3 border rounded-lg">
+                <input type="email" id="newStaffEmail" placeholder="员工邮箱 (如 ali@maxis.com)" class="w-full p-3 border rounded-lg">
+                <input type="password" id="newStaffPwd" placeholder="初始密码 (至少 6 位)" class="w-full p-3 border rounded-lg">
+                <input type="number" id="newStaffKpi" placeholder="KPI 目标 (如: 30)" class="w-full p-3 border rounded-lg" value="30">
+                <select id="newStaffRole" class="w-full p-3 border rounded-lg">
+                    <option value="staff">Staff (普通员工)</option>
+                    <option value="supervisor">Supervisor (主管)</option>
+                </select>
+                <div class="flex space-x-2 mt-4">
+                    <button onclick="closeStaffModal()" class="w-1/2 bg-gray-200 py-3 rounded-lg font-bold" data-i18n="cancel">取消</button>
+                    <button onclick="registerStaff()" class="w-1/2 bg-maxis text-white py-3 rounded-lg font-bold" data-i18n="save">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. 团队记事本弹窗 -->
+    <div id="notesModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-maxis" data-i18n="notesTitle">📝 团队记事本</h2>
+                <button onclick="closeNotesModal()" class="text-gray-500 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <div class="space-y-2 mb-4">
+                <input type="text" id="newNoteTitle" data-i18n-placeholder="noteTitlePh" placeholder="标题 (如: Maxis Portal)" class="w-full p-2 border rounded-lg text-sm">
+                <textarea id="newNoteContent" rows="2" data-i18n-placeholder="noteContentPh" placeholder="内容 (如: 账号 xxx 密码 xxx)" class="w-full p-2 border rounded-lg text-sm"></textarea>
+                <button onclick="addNote()" class="w-full bg-maxis text-white px-4 py-2 rounded-lg font-bold text-sm" data-i18n="saveNoteBtn">保存笔记</button>
+            </div>
+            <div id="notesList" class="flex-1 overflow-y-auto space-y-3"></div>
+            <button onclick="closeNotesModal()" class="w-full bg-gray-200 py-3 rounded-lg font-bold mt-4" data-i18n="close">关闭</button>
+        </div>
+    </div>
+
+    <!-- 6. 独立库存页面 (Stock Page) -->
+    <div id="stockPage" class="hidden fixed inset-0 bg-gray-100 z-50 overflow-y-auto pb-24">
+        <header class="bg-maxis text-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <button onclick="closeStockPage()" class="text-2xl font-bold leading-none">&larr;</button>
+                <h1 class="text-xl font-bold" data-i18n="stockPageTitle">📦 全店库存总览</h1>
+            </div>
+            <button onclick="clearStockBalanceRecords()" id="clearTestBtn" class="hidden bg-red-500 text-white px-3 py-1.5 rounded text-xs font-bold" data-i18n="clearTestData">🗑️ 清空测试记录</button>
+        </header>
+
+        <div class="p-4 max-w-2xl mx-auto space-y-6">
+            <div id="addStockSection" class="bg-white p-4 rounded-xl shadow border-t-4 border-maxis">
+                <h2 class="font-bold text-gray-800 mb-3" data-i18n="addStockTitle">📥 补货 / 添加库存</h2>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <select id="newStockType" onchange="toggleStockFields()" class="p-2 border rounded text-sm col-span-2">
+                        <option value="phone" data-i18n="typePhone">📱 手机 (Phone)</option>
+                        <option value="prepaid_flexi" data-i18n="typePrepaidFlexi">💳 Prepaid Flexi</option>
+                        <option value="postpaid_flexi" data-i18n="typePostpaidFlexi">💳 Postpaid Flexi</option>
+                        <option value="sim" data-i18n="typeSim">📶 SIM 卡</option>
+                    </select>
+                    <input type="text" id="newStockModel" placeholder="名称/型号 (如 iPhone 15 / Nano SIM)" class="p-2 border rounded text-sm col-span-2">
+                    <div>
+                        <label class="text-[10px] text-gray-500">Outlet (门店)</label>
+                        <input type="number" id="newStockOutlet" placeholder="数量/RM" class="w-full p-2 border rounded text-sm">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-500">Store (仓库)</label>
+                        <input type="number" id="newStockStore" placeholder="数量/RM" class="w-full p-2 border rounded text-sm">
+                    </div>
+                </div>
+                <button onclick="addStock()" class="w-full bg-maxis text-white py-2 rounded font-bold mt-2" data-i18n="saveStock">保存补货</button>
+            </div>
+
+            <div>
+                <h2 class="font-bold text-blue-800 mb-2 flex items-center"><span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span> 📱 Phone 库存</h2>
+                <div id="stockListPhone" class="space-y-2"></div>
+            </div>
+
+            <div>
+                <h2 class="font-bold text-green-800 mb-2 flex items-center"><span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span> 💳 Flexi 余额</h2>
+                <div id="stockListFlexi" class="space-y-2"></div>
+            </div>
+
+            <div>
+                <h2 class="font-bold text-purple-800 mb-2 flex items-center"><span class="w-3 h-3 rounded-full bg-purple-500 mr-2"></span> 📶 SIM 卡 库存</h2>
+                <div id="stockListSim" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+    
+        <!-- 编辑库存弹窗 -->
+    <div id="editStockModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+            <h2 class="text-xl font-bold text-maxis mb-4" data-i18n="editStockTitle">✏️ 编辑库存</h2>
+            <div class="space-y-3">
+                <input type="hidden" id="editStockId">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="stockType">分类</label>
+                    <select id="editStockType" class="w-full p-2 border rounded">
+                        <option value="phone" data-i18n="typePhone">📱 手机 (Phone)</option>
+                        <option value="sim" data-i18n="typeSim">📶 SIM 卡</option>
+                        <option value="prepaid_flexi" data-i18n="typePrepaidFlexi">💳 Prepaid Flexi</option>
+                        <option value="postpaid_flexi" data-i18n="typePostpaidFlexi">💳 Postpaid Flexi</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="stockName">名称/型号</label>
+                    <input type="text" id="editStockModel" class="w-full p-2 border rounded">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Outlet</label>
+                        <input type="number" id="editStockOutlet" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Store</label>
+                        <input type="number" id="editStockStore" class="w-full p-2 border rounded">
+                    </div>
+                </div>
+                <div class="flex space-x-2 mt-4">
+                    <button onclick="closeEditStockModal()" class="w-1/2 bg-gray-200 py-2 rounded font-bold" data-i18n="cancel">取消</button>
+                    <button onclick="saveStockEdit()" class="w-1/2 bg-maxis text-white py-2 rounded font-bold" data-i18n="save">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心逻辑开始 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, query, getDocs, deleteDoc, doc, updateDoc, orderBy, limit, where, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBjBqfWI7Y_LNA0QcGAYEnHDzX4UjSUInk",
+            authDomain: "maxis-app.firebaseapp.com",
+            projectId: "maxis-app",
+            storageBucket: "maxis-app.firebasestorage.app",
+            messagingSenderId: "557114453813",
+            appId: "1:557114453813:web:9913073d561453c9ad267c",
+            measurementId: "G-PKFK20T2DM"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUserData = { name: "User", role: "staff" };
+        let lastCustomer = null;
+
+        const translations = {
+            zh: {
+                subtitle: "团队监控与业绩系统", email: "电子邮件", password: "密码", loginBtn: "登 录", logout: "退出",
+                addStaff: "👤 添加员工", stockBtn: "📦 库存页面", notesBtn: "📝 记事本", excelBtn: "📥 Excel", clearBtn: "🗑️ 清空本月",
+                salesSummary: "💰 今日销售 Summary", teamRank: "👥 团队今日业绩榜", myKpiTitle: "🎯 我的本月 KPI", newActivation: "New Activation (新注册)",
+                historyTitle: "📋 今日补录记录", entryTitle: "➕ 补录数据", bizType: "业务类型 *", planName: "套餐名称 (如 Plan 69) *",
+                custPhone: "客户手机号 *", custIc: "客户 IC / 护照 *", amount: "交易金额 (RM) *",
+                payMethod: "收款方式 *", cash: "现金", qr: "QR", card: "卡", submitBtn: "✅ 确认提交", copyBtn: "复制上单",
+                optNewLine: "New Activation (新线)", optNewFibre: "New Fibre (新光纤)", optChangePlan: "Change of Plan (换配套)", optRenewal: "Renewal (续约)",
+                optPayBill: "Pay Bill (缴付账单)", optStock: "Stock Balance (库存结余)", optTransfer: "Boss Transfer (老板转账)",
+                submitting: "提交中...", success: "✅ 补录成功！", noData: "今日暂无记录", loading: "加载中...",
+                addStaffTitle: "👤 添加新员工", cancel: "取消", save: "保存",
+                remaining: "剩余", updated: "✅ 库存已更新！", fillAll: "请填完整信息！", created: "创建成功！", createFail: "创建失败: ",
+                loginFail: "❌ 登录失败：", loggingIn: "正在登录...", remark: "备注", edit: "修改", noPhone: "无手机号",
+                confirmDel: "确定要清空本月所有记录吗？此操作不可恢复！", delDone: "✅ 已清空本月记录", copyNone: "暂无上单可复制",
+                myFlexiCard: "💳 全店 Flexi 库存余额", unitOrder: "笔",
+                bizNewLine: "新线", bizNewFibre: "新光纤", bizChangePlan: "换配套", bizRenewal: "续约", bizPayBill: "交账单", bizStock: "库存结余", bizTransfer: "老板转账",
+                stockPageTitle: "📦 全店库存总览", clearTestData: "🗑️ 清空测试记录",
+                addStockTitle: "📥 补货 / 添加库存",
+                typePhone: "📱 手机 (Phone)", typePrepaidFlexi: "💳 Prepaid Flexi", typePostpaidFlexi: "💳 Postpaid Flexi", typeSim: "📶 SIM 卡",
+                saveStock: "保存补货",
+                deductFlexi: "扣减 Flexi 余额 *", deductFlexiHint: "将从上方填写的「交易金额」中自动扣减对应的 Flexi 库存",
+                stockDeductSection: "📦 卖出门店库存 (可留空)", takePhone: "📱 拿手机 (台)", takeSim: "📶 拿 SIM 卡 (张)", takeFlexi: "💳 卖 Flexi (RM)",
+                flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
+                notesTitle: "📝 团队记事本", noteTitlePh: "标题 (如: Maxis Portal)", noteContentPh: "内容 (如: 账号 xxx 密码 xxx)", saveNoteBtn: "保存笔记",
+                noNotes: "还没有任何笔记", notesLoadFail: "加载失败", noteFillAll: "请填写标题和内容", noteSaveFail: "保存失败: ", noteDelConfirm: "确定删除这条笔记吗？", noteDelFail: "删除失败", editStockTitle: "✏️ 编辑库存", stockType: "分类", stockName: "名称/型号", tagPhone: "[📱 手机] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ 未知] ", noteEditPrompt: "修改笔记内容:", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", todayCashDesc: "你今天一共收到了", cashUnit: "现金", floatDesc: "抽屉预留零钱 (Float) RM", submitDesc: "你应交给老板/主管的大钞：", confirmSubmit: "确认交班",
+            },
+            en: {
+                subtitle: "Team Monitoring & Performance", email: "Email", password: "Password", loginBtn: "Login", logout: "Logout",
+                addStaff: "👤 Add Staff", stockBtn: "📦 Stock Page", notesBtn: "📝 Notes", excelBtn: "📥 Excel", clearBtn: "🗑️ Clear Month",
+                salesSummary: "💰 Today Sales Summary", teamRank: "👥 Team Ranking Today", myKpiTitle: "🎯 My KPI This Month", newActivation: "New Activation",
+                historyTitle: "📋 Today's Records", entryTitle: "➕ Entry Data", bizType: "Business Type *", planName: "Plan Name *",
+                custPhone: "Customer Phone *", custIc: "Customer IC / Passport *", amount: "Amount (RM) *",
+                payMethod: "Payment Method *", cash: "Cash", qr: "QR", card: "Card", submitBtn: "✅ Submit", copyBtn: "Copy Last",
+                optNewLine: "New Activation", optNewFibre: "New Fibre", optChangePlan: "Change of Plan", optRenewal: "Renewal",
+                optPayBill: "Pay Bill", optStock: "Stock Balance", optTransfer: "Boss Transfer",
+                submitting: "Submitting...", success: "✅ Success!", noData: "No records today", loading: "Loading...",
+                addStaffTitle: "👤 Add New Staff", cancel: "Cancel", save: "Save",
+                remaining: "Remaining", updated: "✅ Stock updated!", fillAll: "Please fill all fields!", created: "Created successfully!", createFail: "Create failed: ",
+                loginFail: "❌ Login failed: ", loggingIn: "Logging in...", remark: "Remark", edit: "Edit", noPhone: "No phone",
+                confirmDel: "Clear all records this month? This cannot be undone!", delDone: "✅ Cleared this month", copyNone: "No last order to copy",
+                myFlexiCard: "💳 Store Flexi Balances", unitOrder: "orders",
+                bizNewLine: "New Line", bizNewFibre: "New Fibre", bizChangePlan: "Change Plan", bizRenewal: "Renewal", bizPayBill: "Pay Bill", bizStock: "Stock Balance", bizTransfer: "Boss Transfer",
+                stockPageTitle: "📦 All Stock Overview", clearTestData: "🗑️ Clear Test Records",
+                addStockTitle: "📥 Add / Restock",
+                typePhone: "📱 Phone", typePrepaidFlexi: "💳 Prepaid Flexi", typePostpaidFlexi: "💳 Postpaid Flexi", typeSim: "📶 SIM Card",
+                saveStock: "Save Stock",
+                deductFlexi: "Deduct Flexi Balance *", deductFlexiHint: "Automatically deduct from Flexi stock based on Amount",
+                stockDeductSection: "📦 Sell from Outlet Stock (Optional)", takePhone: "📱 Phone (Qty)", takeSim: "📶 SIM (Qty)", takeFlexi: "💳 Flexi (RM)",
+                flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
+                notesTitle: "📝 Team Notes", noteTitlePh: "Title (e.g. Maxis Portal)", noteContentPh: "Content (e.g. ID xxx Pass xxx)", saveNoteBtn: "Save Note",
+                noNotes: "No notes yet", notesLoadFail: "Load failed", noteFillAll: "Please fill title and content", noteSaveFail: "Save failed: ", noteDelConfirm: "Delete this note?", noteDelFail: "Delete failed", editStockTitle: "✏️ Edit Stock", stockType: "Type", stockName: "Name/Model", tagPhone: "[📱 Phone] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Unknown] ", noteEditPrompt: "Edit note content:", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", todayCashDesc: "You collected a total of", cashUnit: "cash today.", floatDesc: "Float kept in drawer RM", submitDesc: "Amount to submit to Boss:", confirmSubmit: "Confirm",
+            },
+            ms: {
+                subtitle: "Sistem Pemantauan & Prestasi", email: "Emel", password: "Kata Laluan", loginBtn: "Log Masuk", logout: "Log Keluar",
+                addStaff: "👤 Tambah Staf", stockBtn: "📦 Halaman Stok", notesBtn: "📝 Nota", excelBtn: "📥 Excel", clearBtn: "🗑️ Kosong Bulan",
+                salesSummary: "💰 Ringkasan Jualan Hari Ini", teamRank: "👥 Kedudukan Pasukan Hari Ini", myKpiTitle: "🎯 KPI Saya Bulan Ini", newActivation: "Aktivasi Baru",
+                historyTitle: "📋 Rekod Hari Ini", entryTitle: "➕ Data Entri", bizType: "Jenis Perniagaan *", planName: "Nama Pelan *",
+                custPhone: "Telefon Pelanggan *", custIc: "IC / Pasport Pelanggan *", amount: "Jumlah (RM) *",
+                payMethod: "Kaedah Bayaran *", cash: "Tunai", qr: "QR", card: "Kad", submitBtn: "✅ Hantar", copyBtn: "Salin Akhir",
+                optNewLine: "Aktivasi Baru", optNewFibre: "Fibre Baru", optChangePlan: "Tukar Pelan", optRenewal: "Pembaharuan",
+                optPayBill: "Bayar Bil", optStock: "Baki Stok", optTransfer: "Pindahan Boss",
+                submitting: "Menghantar...", success: "✅ Berjaya!", noData: "Tiada rekod hari ini", loading: "Memuatkan...",
+                addStaffTitle: "👤 Tambah Staf Baru", cancel: "Batal", save: "Simpan",
+                remaining: "Baki", updated: "✅ Stok dikemas kini!", fillAll: "Sila isi semua ruangan!", created: "Berjaya dicipta!", createFail: "Gagal dicipta: ",
+                loginFail: "❌ Log masuk gagal: ", loggingIn: "Sedang log masuk...", remark: "Catatan", edit: "Edit", noPhone: "Tiada telefon",
+                confirmDel: "Kosongkan semua rekod bulan ini? Tidak boleh dibatalkan!", delDone: "✅ Rekod bulan ini dikosongkan", copyNone: "Tiada pesanan terakhir",
+                myFlexiCard: "💳 Baki Flexi Kedai", unitOrder: "pesanan",
+                bizNewLine: "Talian Baru", bizNewFibre: "Fibre Baru", bizChangePlan: "Tukar Pelan", bizRenewal: "Pembaharuan", bizPayBill: "Bayar Bil", bizStock: "Baki Stok", bizTransfer: "Pindahan Boss",
+                stockPageTitle: "📦 Gambaran Stok Kedai", clearTestData: "🗑️ Kosong Rekod Ujian",
+                addStockTitle: "📥 Tambah / Tambah Stok",
+                typePhone: "📱 Telefon", typePrepaidFlexi: "💳 Prepaid Flexi", typePostpaidFlexi: "💳 Postpaid Flexi", typeSim: "📶 Kad SIM",
+                saveStock: "Simpan Stok",
+                deductFlexi: "Tolak Baki Flexi *", deductFlexiHint: "Akan menolak dari stok Flexi berdasarkan Jumlah",
+                stockDeductSection: "📦 Jual dari Stok Outlet (Pilihan)", takePhone: "📱 Telefon (Qty)", takeSim: "📶 SIM (Qty)", takeFlexi: "💳 Flexi (RM)",
+                flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
+                notesTitle: "📝 Nota Pasukan", noteTitlePh: "Tajuk (cth. Maxis Portal)", noteContentPh: "Kandungan (cth. ID xxx Pass xxx)", saveNoteBtn: "Simpan Nota",
+                noNotes: "Tiada nota lagi", notesLoadFail: "Gagal memuatkan", noteFillAll: "Sila isi tajuk dan kandungan", noteSaveFail: "Gagal menyimpan: ", noteDelConfirm: "Padam nota ini?", noteDelFail: "Gagal memadam", editStockTitle: "✏️ Edit Stok", stockType: "Kategori", stockName: "Nama/Model", tagPhone: "[📱 Telefon] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Tiada] ", noteEditPrompt: "Edit kandungan nota:", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", todayCashDesc: "Anda mengutip sejumlah", cashUnit: "tunai hari ini.", floatDesc: "Baki tunai ditinggalkan RM", submitDesc: "Jumlah untuk diserahkan kepada Boss:", confirmSubmit: "Sahkan",
+            }
+        };
+
+        // 尝试从浏览器记忆中读取语言，如果没有，默认用 'en'
+let currentLang = localStorage.getItem('maxis_lang') || 'en';
+const langSequence = ['zh', 'en', 'ms'];
+const t = (key) => translations[currentLang][key] || key;
+
+// 专门负责把页面文字洗干净的函数
+window.applyLanguage = function() {
+    document.getElementById('langLabel').innerText = currentLang.toUpperCase();
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) el.innerText = translations[currentLang][key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (translations[currentLang][key]) el.placeholder = translations[currentLang][key];
+    });
+    document.querySelectorAll('select option[data-i18n]').forEach(opt => {
+        const key = opt.getAttribute('data-i18n');
+        if (key && translations[currentLang][key]) opt.innerText = translations[currentLang][key];
+    });
+    
+    // 重新渲染数据列表（因为里面的文字也是动态生成的）
+    if(auth.currentUser) {
+        loadTodayData();
+        if(!document.getElementById('stockPage').classList.contains('hidden')) {
+            loadStockPage();
+        }
+    }
+};
+
+window.toggleLanguage = function() {
+    let nextIndex = (langSequence.indexOf(currentLang) + 1) % langSequence.length;
+    currentLang = langSequence[nextIndex];
+    
+    // 把最新的语言存入浏览器记忆
+    localStorage.setItem('maxis_lang', currentLang);
+    
+    // 执行翻译
+    applyLanguage();
+};
+        // 一键抓取所有库存（带分类标签显示）
+        async function loadDropdownStocks() {
+            const deviceSel = document.getElementById('entryDeviceModel');
+            const simSel = document.getElementById('entrySimModel');
+            
+            deviceSel.innerHTML = `<option value="">加载中...</option>`;
+            simSel.innerHTML = `<option value="">加载中...</option>`;
+
+            try {
+                const snap = await getDocs(collection(db, "inventory"));
+                let htmlDevice = "";
+                let htmlSim = "";
+
+                snap.forEach(d => {
+                    const data = d.data();
+                    const type = data.type || 'phone'; 
+                    const model = data.model || 'Unknown';
+                    const qty = data.outletQty !== undefined ? data.outletQty : (data.qty || 0);
+
+                    if (type === 'prepaid_flexi' || type === 'postpaid_flexi') return;
+
+                    let typeLabel = "";
+                    if (type === 'sim') typeLabel = t('tagSim');
+                    else if (type === 'phone') typeLabel = data.type ? t('tagPhone') : t('tagUnknown');
+
+                    if (type === 'sim') {
+                        htmlSim += `<option value="${model}">${typeLabel}${model} (Qty: ${qty})</option>`;
+                    } else if (type === 'phone') {
+                        htmlDevice += `<option value="${model}">${typeLabel}${model} (Qty: ${qty})</option>`;
+                    } else {
+                        htmlDevice += `<option value="${model}">${typeLabel}${model} (Qty: ${qty})</option>`;
+                        htmlSim += `<option value="${model}">${typeLabel}${model} (Qty: ${qty})</option>`;
+                    }
+                    });
+
+                deviceSel.innerHTML = htmlDevice || `<option value="">无库存记录</option>`;
+                simSel.innerHTML = htmlSim || `<option value="">无库存记录</option>`;
+
+            } catch(e) {
+                console.error("加载下拉库存失败", e);
+                deviceSel.innerHTML = `<option value="">加载失败</option>`;
+                simSel.innerHTML = `<option value="">加载失败</option>`;
+            }
+        }
+        window.openEntryForm = async function() {
+            document.getElementById('entryFormSection').classList.remove('hidden');
+            toggleCustomerFields();
+            await loadDropdownStocks(); // 每次打开时刷新一遍最新库存
+        };
+        window.closeEntryForm = function() { document.getElementById('entryFormSection').classList.add('hidden'); };
+        window.openStaffModal = function() { document.getElementById('staffModal').classList.remove('hidden'); };
+        window.closeStaffModal = function() { document.getElementById('staffModal').classList.add('hidden'); };
+        window.closeNotesModal = function() { document.getElementById('notesModal').classList.add('hidden'); };
+
+        window.openStockPage = function() {
+            document.getElementById('stockPage').classList.remove('hidden');
+            loadStockPage();
+            
+            const canManage = (currentUserData.role === 'boss' || currentUserData.role === 'supervisor');
+            if (canManage) {
+                document.getElementById('addStockSection').classList.remove('hidden');
+                document.getElementById('clearTestBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('addStockSection').classList.add('hidden');
+                document.getElementById('clearTestBtn').classList.add('hidden');
+            }
+        };
+        window.closeStockPage = function() { document.getElementById('stockPage').classList.add('hidden'); };
+
+        window.toggleStockFields = function() {
+            const type = document.getElementById('newStockType').value;
+            const modelInput = document.getElementById('newStockModel');
+            if (type === 'prepaid_flexi') {
+                modelInput.value = 'Prepaid Flexi';
+                modelInput.readOnly = true;
+            } else if (type === 'postpaid_flexi') {
+                modelInput.value = 'Postpaid Flexi';
+                modelInput.readOnly = true;
+            } else {
+                if(modelInput.value === 'Prepaid Flexi' || modelInput.value === 'Postpaid Flexi') modelInput.value = '';
+                modelInput.readOnly = false;
+                modelInput.placeholder = type === 'phone' ? '型号 (如 iPhone 15)' : '名称 (如 Nano SIM)';
+            }
+        };
+
+        window.toggleCustomerFields = function() {
+            const bizType = document.getElementById('entryBizType').value;
+            const planDiv = document.getElementById('planNameDiv');
+            const phoneDiv = document.getElementById('customerPhoneDiv');
+            const icDiv = document.getElementById('customerIcDiv');
+            const deviceDiv = document.getElementById('deviceStockDiv');
+            const simDiv = document.getElementById('simStockDiv');
+            const flexiDiv = document.getElementById('flexiStockDiv');
+            const payBillFlexiDiv = document.getElementById('payBillFlexiDiv');
+
+            planDiv.classList.add('hidden'); phoneDiv.classList.add('hidden');
+            icDiv.classList.add('hidden'); deviceDiv.classList.add('hidden'); deviceDiv.classList.remove('flex');
+            simDiv.classList.add('hidden'); simDiv.classList.remove('flex');
+            flexiDiv.classList.add('hidden'); flexiDiv.classList.remove('flex');
+            payBillFlexiDiv.classList.add('hidden');
+
+            if(['new_line', 'new_fibre', 'change_plan', 'renewal'].includes(bizType)) {
+                planDiv.classList.remove('hidden');
+                phoneDiv.classList.remove('hidden');
+            }
+            if(['new_line', 'new_fibre'].includes(bizType)) {
+                icDiv.classList.remove('hidden');
+                deviceDiv.classList.remove('hidden'); deviceDiv.classList.add('flex');
+                simDiv.classList.remove('hidden'); simDiv.classList.add('flex');
+                flexiDiv.classList.remove('hidden'); flexiDiv.classList.add('flex');
+            }
+            if(bizType === 'pay_bill') {
+                phoneDiv.classList.remove('hidden');
+                payBillFlexiDiv.classList.remove('hidden');
+            }
+        };
+
+        window.login = function() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const msg = document.getElementById('msg');
+            msg.innerText = t('loggingIn'); msg.classList.remove('hidden'); msg.style.color = "blue";
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then(() => { msg.classList.add('hidden'); })
+                .catch((error) => { msg.style.color = "red"; msg.innerText = t('loginFail') + error.message; });
+        };
+        window.logout = function() { signOut(auth); };
+
+        window.registerStaff = async function() {
+            if (currentUserData.role !== 'boss' && currentUserData.role !== 'supervisor') {
+                alert("只有 Boss / Manager 可以添加员工");
+                return;
+            }
+            const kpiTarget = parseInt(document.getElementById('newStaffKpi').value) || 30;
+            const name = document.getElementById('newStaffName').value.trim();
+            const email = document.getElementById('newStaffEmail').value.trim();
+            const pwd = document.getElementById('newStaffPwd').value;
+            const role = document.getElementById('newStaffRole').value;
+
+            if(!name || !email || !pwd) { alert(t('fillAll')); return; }
+            if(pwd.length < 6) { alert("密码至少 6 位"); return; }
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pwd);
+                const newUser = userCredential.user;
+                await updateProfile(newUser, { displayName: name });
+                await setDoc(doc(db, "users", newUser.uid), {
+                    name: name, email: email, role: role, kpiTarget: kpiTarget, createdAt: serverTimestamp()
+                });
+                alert(`✅ ${name} ${t('created')}\n请重新登录。`);
+                logout();
+            } catch (error) {
+                alert(t('createFail') + error.message);
+            }
+        };
+
+         async function loadStockPage() {
+            const listPhone = document.getElementById('stockListPhone');
+            const listFlexi = document.getElementById('stockListFlexi');
+            const listSim = document.getElementById('stockListSim');
+            
+            listPhone.innerHTML = `<p class="text-gray-400 text-sm">Loading...</p>`;
+            listFlexi.innerHTML = `<p class="text-gray-400 text-sm">Loading...</p>`;
+            listSim.innerHTML = `<p class="text-gray-400 text-sm">Loading...</p>`;
+
+            const canManage = (currentUserData.role === 'boss' || currentUserData.role === 'supervisor');
+
+            try {
+                const snap = await getDocs(collection(db, "inventory"));
+                let htmlPhone = "", htmlFlexi = "", htmlSim = "";
+                let homePrepaid = 0, homePostpaid = 0;
+
+                snap.forEach(d => {
+                    const data = d.data();
+                    const type = data.type || 'phone'; 
+                    const model = data.model || 'Unknown';
+                    
+                    // 兼容旧数据：如果只有 qty 没有 outletQty，就把 qty 当作 outletQty 显示出来
+                    let outletQty = data.outletQty !== undefined ? data.outletQty : (data.qty || 0);
+                    let storeQty = data.storeQty || 0;
+                    let total = outletQty + storeQty;
+
+                    // 加上编辑和删除按钮
+                    const editBtn = canManage ? `<button onclick="openEditStockModal('${d.id}', '${type}', '${model.replace(/'/g, "\\'")}', ${outletQty}, ${storeQty})" class="text-blue-400 hover:text-blue-600 ml-2 text-sm">✏️</button>` : '';
+                    const delBtn = canManage ? `<button onclick="deleteStockItem('${d.id}')" class="text-red-400 hover:text-red-600 ml-2 text-sm">🗑️</button>` : '';
+
+                    if (type === 'prepaid_flexi') {
+                        homePrepaid += total;
+                        let color = total < 500 ? 'text-red-500' : 'text-green-600';
+                        htmlFlexi += `
+                            <div class="bg-white p-3 rounded shadow flex justify-between items-center border-l-4 border-green-500 mb-2">
+                                <div class="flex items-center">
+                                    <p class="font-bold text-sm text-gray-800">Prepaid Flexi</p>
+                                    ${editBtn}${delBtn}
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] text-gray-500">Outlet: RM ${outletQty} | Store: RM ${storeQty}</p>
+                                    <p class="${color} font-bold text-lg">Total: RM ${total}</p>
+                                </div>
+                            </div>`;
+                    } else if (type === 'postpaid_flexi') {
+                        homePostpaid += total;
+                        let color = total < 500 ? 'text-red-500' : 'text-green-600';
+                        htmlFlexi += `
+                            <div class="bg-white p-3 rounded shadow flex justify-between items-center border-l-4 border-green-500 mb-2">
+                                <div class="flex items-center">
+                                    <p class="font-bold text-sm text-gray-800">Postpaid Flexi</p>
+                                    ${editBtn}${delBtn}
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] text-gray-500">Outlet: RM ${outletQty} | Store: RM ${storeQty}</p>
+                                    <p class="${color} font-bold text-lg">Total: RM ${total}</p>
+                                </div>
+                            </div>`;
+                    } else if (type === 'sim') {
+                        let color = outletQty < 5 ? 'text-red-500' : 'text-purple-600';
+                        htmlSim += `
+                            <div class="bg-white p-3 rounded shadow flex justify-between items-center border-l-4 border-purple-500 mb-2">
+                                <div class="flex items-center">
+                                    <p class="font-bold text-sm text-gray-800">${model}</p>
+                                    ${editBtn}${delBtn}
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] text-gray-500">Outlet: ${outletQty} | Store: ${storeQty}</p>
+                                    <p class="${color} font-bold text-lg">Total: ${total} pcs</p>
+                                </div>
+                            </div>`;
+                    } else {
+                        let color = outletQty < 5 ? 'text-red-500' : 'text-blue-600';
+                        htmlPhone += `
+                            <div class="bg-white p-3 rounded shadow flex justify-between items-center border-l-4 border-blue-500 mb-2">
+                                <div class="flex items-center">
+                                    <p class="font-bold text-sm text-gray-800">${model}</p>
+                                    ${editBtn}${delBtn}
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] text-gray-500">Outlet: ${outletQty} | Store: ${storeQty}</p>
+                                    <p class="${color} font-bold text-lg">Total: ${total} pcs</p>
+                                </div>
+                            </div>`;
+                    }
+                });
+
+                listPhone.innerHTML = htmlPhone || `<p class="text-gray-400 text-sm">No Phone Stock</p>`;
+                listFlexi.innerHTML = htmlFlexi || `<p class="text-gray-400 text-sm">No Flexi Stock</p>`;
+                listSim.innerHTML = htmlSim || `<p class="text-gray-400 text-sm">No SIM Stock</p>`;
+
+             document.getElementById('homePrepaidDisplay').innerText = `RM ${homePrepaid.toFixed(2)}`;
+             document.getElementById('homePostpaidDisplay').innerText = `RM ${homePostpaid.toFixed(2)}`;
+
+            } catch(e) {
+                console.error("库存读取失败", e);
+                listPhone.innerHTML = `<p class="text-red-500 text-sm">Load Failed</p>`;
+            }
+        }
+
+        // --- 编辑库存逻辑 ---
+        window.openEditStockModal = function(id, type, model, outlet, store) {
+            document.getElementById('editStockId').value = id;
+            document.getElementById('editStockType').value = type;
+            document.getElementById('editStockModel').value = model;
+            document.getElementById('editStockOutlet').value = outlet;
+            document.getElementById('editStockStore').value = store;
+            document.getElementById('editStockModal').classList.remove('hidden');
+        };
+
+        window.closeEditStockModal = function() {
+            document.getElementById('editStockModal').classList.add('hidden');
+        };
+
+        window.saveStockEdit = async function() {
+            const id = document.getElementById('editStockId').value;
+            const type = document.getElementById('editStockType').value;
+            const model = document.getElementById('editStockModel').value.trim();
+            const outlet = parseFloat(document.getElementById('editStockOutlet').value) || 0;
+            const store = parseFloat(document.getElementById('editStockStore').value) || 0;
+
+            if (!model) { alert(t('fillAll')); return; }
+
+            try {
+                const docRef = doc(db, "inventory", id);
+                // 更新数据，并清空 qty 字段（因为它已经被转换成 outletQty 了）
+                await updateDoc(docRef, { 
+                    type: type, 
+                    model: model, 
+                    outletQty: outlet, 
+                    storeQty: store,
+                    qty: 0 
+                });
+                closeEditStockModal();
+                loadStockPage();
+                alert("✅ 修改成功！");
+            } catch(e) {
+                alert("修改失败: " + e.message);
+            }
+        };
+
+        window.deleteStockItem = async function(id) {
+            if (currentUserData.role !== 'boss' && currentUserData.role !== 'supervisor') {
+                alert("只有 Boss / Manager 可以删除库存");
+                return;
+            }
+            if (!confirm("⚠️ 确定要彻底删除这条库存记录吗？")) return;
+            try {
+                await deleteDoc(doc(db, "inventory", id));
+                alert("✅ 已删除该条库存");
+                loadStockPage(); 
+            } catch(e) {
+                alert("删除失败: " + e.message);
+            }
+        };
+
+        window.addStock = async function() {
+            if (currentUserData.role !== 'boss' && currentUserData.role !== 'supervisor') {
+                alert("只有 Boss / Manager 可以补货");
+                return;
+            }
+            const type = document.getElementById('newStockType').value;
+            const model = document.getElementById('newStockModel').value.trim();
+            const outlet = parseFloat(document.getElementById('newStockOutlet').value) || 0;
+            const store = parseFloat(document.getElementById('newStockStore').value) || 0;
+
+            if(!model || (outlet <= 0 && store <= 0)) { alert(t('fillAll')); return; }
+
+            try {
+                const q = query(collection(db, "inventory"), where("type", "==", type), where("model", "==", model));
+                const snap = await getDocs(q);
+                
+                if(!snap.empty) {
+                    const docRef = doc(db, "inventory", snap.docs[0].id);
+                    const oldData = snap.docs[0].data();
+                    await updateDoc(docRef, { 
+                        outletQty: (oldData.outletQty || 0) + outlet,
+                        storeQty: (oldData.storeQty || 0) + store
+                    });
+                } else {
+                    await addDoc(collection(db, "inventory"), { 
+                        type: type, model: model, outletQty: outlet, storeQty: store, qty: 0
+                    });
+                }
+                alert(t('updated'));
+                loadStockPage();
+                document.getElementById('newStockOutlet').value = "";
+                document.getElementById('newStockStore').value = "";
+                if (type !== 'prepaid_flexi' && type !== 'postpaid_flexi') document.getElementById('newStockModel').value = "";
+            } catch(e) {
+                alert("补货失败: " + e.message);
+            }
+        };
+
+        window.clearStockBalanceRecords = async function() {
+            if (currentUserData.role !== 'boss') {
+                alert("只有 Boss 可以清空测试记录");
+                return;
+            }
+            if (!confirm("⚠️ 确定要删除所有 Stock Balance 的测试交易记录吗？\n(这不会删除你现有的库存数据，只删除记录)")) return;
+
+            try {
+                const q = query(collection(db, "transactions"), where("businessType", "==", "stock_balance"));
+                const snap = await getDocs(q);
+                let count = 0;
+                for (const d of snap.docs) {
+                    await deleteDoc(doc(db, "transactions", d.id));
+                    count++;
+                }
+                alert(`✅ 成功删除了 ${count} 条测试记录！`);
+                loadTodayData();
+            } catch(e) {
+                alert("删除失败: " + e.message);
+            }
+        };
+
+        window.submitEntry = async function() {
+            const btn = document.getElementById('submitBtn');
+            const bizType = document.getElementById('entryBizType').value;
+            const planName = document.getElementById('entryPlanName').value.trim();
+            const phone = document.getElementById('entryPhone').value.trim();
+            const ic = document.getElementById('entryIc').value.trim();
+            const amount = parseFloat(document.getElementById('entryAmount').value) || 0;
+            const payMethod = document.querySelector('input[name="pay"]:checked').value;
+
+            const deviceModel = document.getElementById('entryDeviceModel').value;
+            const deviceQty = parseInt(document.getElementById('entryDeviceQty').value) || 0;
+            
+            const simModel = document.getElementById('entrySimModel').value;
+            const simQty = parseInt(document.getElementById('entrySimQty').value) || 0;
+            
+            const flexiSaleType = document.getElementById('entryFlexiSaleType').value;
+            const flexiSaleQty = parseFloat(document.getElementById('entryFlexiQty').value) || 0;
+            
+            const payBillFlexiType = document.getElementById('entryFlexiType').value;
+
+            if (amount < 0) { alert("交易金额不能为负数"); return; }
+            if (['new_line', 'new_fibre', 'change_plan', 'renewal'].includes(bizType) && !phone) { alert("请输入客户手机号"); return; }
+
+            btn.disabled = true; btn.innerText = t('submitting');
+
+            try {
+                if (deviceQty > 0) {
+                    if (!deviceModel || deviceModel.includes("无") || deviceModel.includes("加载中")) throw new Error("请先选择要拿的手机型号！");
+                    const q = query(collection(db, "inventory"), where("model", "==", deviceModel));
+                    const snap = await getDocs(q);
+                    if (snap.empty) throw new Error("找不到该手机型号！");
+                    const docRef = doc(db, "inventory", snap.docs[0].id);
+                    const currentStock = snap.docs[0].data().outletQty || 0;
+                    if (currentStock < deviceQty) throw new Error(`手机库存不足！仅剩 ${currentStock} 台。`);
+                    await updateDoc(docRef, { outletQty: currentStock - deviceQty });
+                }
+
+                if (simQty > 0) {
+                    if (!simModel || simModel.includes("无") || simModel.includes("加载中")) throw new Error("请先选择要拿的 SIM 卡型号！");
+                    const q = query(collection(db, "inventory"), where("model", "==", simModel));
+                    const snap = await getDocs(q);
+                    if (snap.empty) throw new Error("找不到该 SIM 卡！");
+                    const docRef = doc(db, "inventory", snap.docs[0].id);
+                    const currentStock = snap.docs[0].data().outletQty || 0;
+                    if (currentStock < simQty) throw new Error(`SIM 卡库存不足！仅剩 ${currentStock} 张。`);
+                    await updateDoc(docRef, { outletQty: currentStock - simQty });
+                }
+
+                if (flexiSaleQty > 0) {
+                    const flexiTypeStr = flexiSaleType === 'prepaid' ? 'prepaid_flexi' : 'postpaid_flexi';
+                    const q = query(collection(db, "inventory"), where("type", "==", flexiTypeStr));
+                    const snap = await getDocs(q);
+                    if (snap.empty) throw new Error("找不到 Flexi 库存记录，请先去补货！");
+                    const docRef = doc(db, "inventory", snap.docs[0].id);
+                    const currentStock = snap.docs[0].data().outletQty || 0;
+                    if (currentStock < flexiSaleQty) throw new Error(`${flexiTypeStr === 'prepaid_flexi' ? 'Prepaid' : 'Postpaid'} Flexi 余额不足！仅剩 RM ${currentStock}。`);
+                    await updateDoc(docRef, { outletQty: currentStock - flexiSaleQty });
+                }
+
+                if (bizType === 'pay_bill' && amount > 0) {
+                    const flexiTypeStr = payBillFlexiType === 'prepaid' ? 'prepaid_flexi' : 'postpaid_flexi';
+                    const q = query(collection(db, "inventory"), where("type", "==", flexiTypeStr));
+                    const snap = await getDocs(q);
+                    if (!snap.empty) {
+                        const docRef = doc(db, "inventory", snap.docs[0].id);
+                        const currentStock = snap.docs[0].data().outletQty || 0;
+                        if (currentStock < amount) {
+                            throw new Error(`交账单扣减失败：${flexiTypeStr === 'prepaid_flexi' ? 'Prepaid' : 'Postpaid'} Flexi 余额不足！当前 RM ${currentStock}，需要 RM ${amount}`);
+                        }
+                        let newStock = Math.round((currentStock - amount) * 100) / 100;
+                        await updateDoc(docRef, { outletQty: newStock });
+                    } else {
+                        throw new Error("找不到 Flexi 库存记录，请先去补货！");
+                    }
+                }
+
+                await addDoc(collection(db, "transactions"), {
+                    businessType: bizType, planName: planName || null, customerPhone: phone || null,
+                    customerIc: ic || null, 
+                    deviceModel: deviceQty > 0 ? deviceModel : null, deviceQty: deviceQty,
+                    simModel: simQty > 0 ? simModel : null, simQty: simQty,
+                    flexiType: (flexiSaleQty > 0 || bizType === 'pay_bill') ? (bizType === 'pay_bill' ? payBillFlexiType : flexiSaleType) : null,
+                    flexiQty: flexiSaleQty > 0 ? flexiSaleQty : (bizType === 'pay_bill' ? amount : 0),
+                    amount: amount, paymentMethod: payMethod, userEmail: auth.currentUser.email,
+                    userName: currentUserData.name, 
+                    remark: (simQty > 0 ? `SIM: ${simModel} x${simQty} ` : '') + (flexiSaleQty > 0 ? `Flexi: RM${flexiSaleQty} ` : ''),
+                    createdAt: serverTimestamp()
+                });
+
+                lastCustomer = { bizType, planName, phone, ic, payMethod };
+                alert(t('success'));
+                closeEntryForm();
+
+                document.getElementById('entryPlanName').value = ""; document.getElementById('entryPhone').value = "";
+                document.getElementById('entryIc').value = ""; document.getElementById('entryAmount').value = "";
+                document.getElementById('entryDeviceQty').value = 0; document.getElementById('entrySimQty').value = 0;
+                document.getElementById('entryFlexiQty').value = 0;
+
+                loadTodayData();
+                if(!document.getElementById('stockPage').classList.contains('hidden')) loadStockPage();
+                
+            } catch (e) { 
+                alert("⚠️ " + e.message); 
+            } finally { 
+                btn.disabled = false; btn.innerText = t('submitBtn'); 
+            }
+        };
+
+        window.copyLastCustomer = function() {
+            if (!lastCustomer) { alert(t('copyNone')); return; }
+            document.getElementById('entryBizType').value = lastCustomer.bizType;
+            document.getElementById('entryPlanName').value = lastCustomer.planName || "";
+            document.getElementById('entryPhone').value = lastCustomer.phone || "";
+            document.getElementById('entryIc').value = lastCustomer.ic || "";
+            const radios = document.getElementsByName('pay');
+            radios.forEach(r => { if (r.value === lastCustomer.payMethod) r.checked = true; });
+            toggleCustomerFields();
+        };
+
+        window.editRecord = async function(docId, oldAmount) {
+    alert("为了保证库存准确性，目前不支持直接修改金额。请删除该记录后重新输入。");
+    return;
+    };
+
+        window.addRemark = async function(docId) {
+            const remark = prompt("请输入备注信息:");
+            if (!remark) return;
+            try {
+                await updateDoc(doc(db, "transactions", docId), { remark: remark });
+                alert("✅ 备注已添加！"); loadTodayData();
+            } catch(e) { alert("备注失败: " + e.message); }
+        };
+
+        window.deleteRecord = async function(docId) {
+            if(!confirm(currentLang === 'zh' ? "⚠️ 确定要彻底删除这条记录吗？删除后无法恢复！" : "⚠️ Are you sure you want to delete this record?")) return;
+            try {
+                await deleteDoc(doc(db, "transactions", docId));
+                alert("✅ 记录已删除");
+                loadTodayData();
+            } catch(e) { alert("删除失败: " + e.message); }
+        };
+
+        window.clearDataByMonth = async function() {
+            if (currentUserData.role !== 'boss') {
+                alert("只有 Boss 可以清空本月数据");
+                return;
+            }
+            if(!confirm(t('confirmDel'))) return;
+            try {
+                const now = new Date();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+                const snap = await getDocs(query(collection(db, "transactions")));
+                let deleted = 0;
+                for (const d of snap.docs) {
+                    const data = d.data();
+                    if(data.createdAt && data.createdAt.toDate().getTime() >= startOfMonth) {
+                        await deleteDoc(doc(db, "transactions", d.id));
+                        deleted++;
+                    }
+                }
+                alert(`${t('delDone')} (${deleted} 笔)`); loadTodayData();
+            } catch(e) { alert("清空失败: " + e.message); }
+        };
+
+        window.exportToExcel = async function() {
+            try {
+                const snap = await getDocs(query(collection(db, "transactions"), orderBy("createdAt", "desc")));
+                let csv = "Date,Business Type,Plan Name,Customer Phone,IC,Device,Device Qty,SIM,SIM Qty,Flexi Type,Flexi Amount,Amount,Payment,Staff,Remark\n";
+                snap.forEach(d => {
+                    const data = d.data();
+                    const date = data.createdAt ? data.createdAt.toDate().toLocaleString() : "";
+                    csv += `"${date}","${data.businessType}","${data.planName||''}","${data.customerPhone||''}","${data.customerIc||''}","${data.deviceModel||''}","${data.deviceQty||0}","${data.simModel||''}","${data.simQty||0}","${data.flexiType||''}","${data.flexiQty||0}","${data.amount}","${data.paymentMethod}","${data.userEmail}","${data.remark||''}"\n`;
+                });
+                const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = `Maxis_Records_${new Date().toISOString().slice(0,10)}.csv`;
+                link.click();
+            } catch(e) { alert("导出失败: " + e.message); }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                if(userDoc.exists()) {
+                    currentUserData = userDoc.data();
+                } else {
+                    currentUserData = { name: user.email.split('@')[0], role: "boss" };
+                }
+
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('dashboardSection').classList.remove('hidden');
+                document.getElementById('addBtn').classList.remove('hidden');
+
+                document.getElementById('userNameDisplay').innerText = currentUserData.name;
+                document.getElementById('roleDisplay').innerText = currentUserData.role.toUpperCase();
+
+                if(currentUserData.role === 'boss' || currentUserData.role === 'supervisor') {
+                    document.getElementById('addStaffBtn').classList.remove('hidden');
+                } else {
+                    document.getElementById('addStaffBtn').classList.add('hidden');
+                }
+
+                document.getElementById('stockBtn').classList.remove('hidden');
+
+                if(currentUserData.role === 'boss') {
+                    document.getElementById('clearBtn').classList.remove('hidden');
+                } else {
+                    document.getElementById('clearBtn').classList.add('hidden');
+                }
+                applyLanguage(); // 👈 确保有这一行！
+                loadTodayData();
+            } else {
+                document.getElementById('loginSection').classList.remove('hidden');
+                document.getElementById('dashboardSection').classList.add('hidden');
+                document.getElementById('addBtn').classList.add('hidden');
+                
+                document.getElementById('entryFormSection').classList.add('hidden');
+                document.getElementById('stockPage').classList.add('hidden');
+                document.getElementById('notesModal').classList.add('hidden');
+                document.getElementById('staffModal').classList.add('hidden');
+                
+                document.getElementById('loginEmail').value = "";
+                document.getElementById('loginPassword').value = "";
+            }
+        });
+
+        window.openNotesModal = function() {
+            document.getElementById('notesModal').classList.remove('hidden');
+            loadNotes();
+        };
+
+        async function loadNotes() {
+            const list = document.getElementById('notesList');
+            list.innerHTML = `<p class="text-gray-400 text-center text-sm">${t('loading')}</p>`;
+            try {
+                const snap = await getDocs(query(collection(db, "team_notes"), orderBy("createdAt", "desc")));
+                let html = "";
+                snap.forEach(d => {
+                    const data = d.data();
+                    // 把按钮变成常驻显示，并加上了 pr-14 留出右边空间
+                    html += `
+                        <div class="bg-yellow-50 border border-yellow-200 p-3 rounded-lg relative">
+                            <div class="pr-14">
+                                <p class="font-bold text-gray-800 text-sm">${data.title}</p>
+                                <p class="text-xs text-gray-600 mt-1 whitespace-pre-wrap">${data.content}</p>
+                                <p class="text-[10px] text-gray-400 mt-2">By ${data.author} · ${data.createdAt ? data.createdAt.toDate().toLocaleString() : ''}</p>
+                            </div>
+                            <div class="absolute top-2 right-2 flex space-x-2">
+                                <button onclick="editNote('${d.id}')" class="text-blue-400 hover:text-blue-600 text-sm" title="Edit">✏️</button>
+                                <button onclick="deleteNote('${d.id}')" class="text-red-400 hover:text-red-600 text-sm" title="Delete">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                list.innerHTML = html || `<p class="text-gray-400 text-center text-sm">${t('noNotes')}</p>`;
+            } catch(e) {
+                list.innerHTML = `<p class="text-red-500 text-center text-sm">${t('notesLoadFail')}</p>`;
+            }
+        }
+
+        // --- 新增的编辑笔记函数 ---
+        window.editNote = async function(id, oldContent) {
+            const newContent = prompt(t('noteEditPrompt'), oldContent);
+            if (newContent === null || newContent.trim() === "" || newContent === oldContent) return;
+            try {
+                await updateDoc(doc(db, "team_notes", id), { content: newContent.trim() });
+                alert("✅ 修改成功！");
+                loadNotes();
+            } catch(e) {
+                alert("修改失败: " + e.message);
+            }
+        };
+
+        window.addNote = async function() {
+            const title = document.getElementById('newNoteTitle').value.trim();
+            const content = document.getElementById('newNoteContent').value.trim();
+            if(!title || !content) { alert(t('noteFillAll')); return; }
+
+            try {
+                await addDoc(collection(db, "team_notes"), {
+                    title: title,
+                    content: content,
+                    author: currentUserData.name,
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('newNoteTitle').value = "";
+                document.getElementById('newNoteContent').value = "";
+                loadNotes();
+            } catch(e) {
+                alert(t('noteSaveFail') + e.message);
+            }
+        };
+
+        window.deleteNote = async function(id) {
+            if(!confirm(t('noteDelConfirm'))) return;
+            try {
+                await deleteDoc(doc(db, "team_notes", id));
+                loadNotes();
+            } catch(e) { alert(t('noteDelFail')); }
+        };
+
+        async function loadTodayData() {
+            if(!auth.currentUser) return;
+            
+            try {
+                const invSnap = await getDocs(collection(db, "inventory"));
+                let pre = 0, post = 0;
+                invSnap.forEach(d => {
+                    const data = d.data();
+                    if(data.type === 'prepaid_flexi') pre += ((data.outletQty || 0) + (data.storeQty || 0));
+                    if(data.type === 'postpaid_flexi') post += ((data.outletQty || 0) + (data.storeQty || 0));
+                });
+                document.getElementById('homePrepaidDisplay').innerText = "RM " + pre;
+                document.getElementById('homePostpaidDisplay').innerText = "RM " + post;
+            } catch(e) { console.log("读取 Flexi 库存失败", e); }
+
+            try {
+                const q = query(collection(db, "transactions"), orderBy("createdAt", "desc"), limit(200));
+                const querySnapshot = await getDocs(q);
+
+                let total = 0, count = 0, cash = 0, qr = 0, card = 0;
+                let kpiCount = 0;
+                let htmlList = "";
+                let staffStats = {};
+
+                const now = new Date();
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if(!data.createdAt) return;
+                    const docTime = data.createdAt.toDate().getTime();
+
+                    if(docTime >= startOfDay) {
+                        if(data.businessType !== 'boss_transfer' && data.businessType !== 'stock_balance'){
+                            total += data.amount;
+                            if(data.paymentMethod === 'cash') cash += data.amount;
+                            if(data.paymentMethod === 'qr') qr += data.amount;
+                            if(data.paymentMethod === 'card') card += data.amount;
+                        }
+                        count++;
+
+                        if(!staffStats[data.userEmail]) staffStats[data.userEmail] = { amount: 0, orders: 0, cash: 0, name: data.userName || data.userEmail };
+                        if(data.businessType !== 'boss_transfer' && data.businessType !== 'stock_balance') {
+                            staffStats[data.userEmail].amount += data.amount;
+                            staffStats[data.userEmail].orders += 1;
+                            if(data.paymentMethod === 'cash') {
+                            staffStats[data.userEmail].cash += data.amount;
+                            }
+                        }
+
+                        let canEdit = (now.getTime() - docTime) < 10 * 60 * 1000 || currentUserData.role === 'boss' || currentUserData.role === 'supervisor';
+                        let bizTransKey = 'biz' + data.businessType.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+
+                        htmlList += `
+                            <div class="border-b pb-2 mb-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="font-bold text-gray-700">${t(bizTransKey) || data.businessType.toUpperCase()} ${data.planName ? `(${data.planName})` : ''} ${data.flexiType ? `<span class="text-[10px] bg-green-100 text-green-700 px-1 rounded">${data.flexiType.toUpperCase()}</span>` : ''}</span>
+                                    <span class="font-bold text-maxis">RM ${data.amount.toFixed(2)}</span>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>${data.paymentMethod} · ${data.customerPhone || t('noPhone')} ${data.remark ? `📝${data.remark}` : ''}</span>
+                                    <div class="space-x-2">
+                                    ${canEdit ? `<button onclick="editRecord('${docSnap.id}', ${data.amount})" class="text-blue-500 hover:underline">${t('edit')}</button>` : ''}
+                                    ${canEdit ? `<button onclick="deleteRecord('${docSnap.id}')" class="text-red-500 hover:underline ml-2">${currentLang === 'zh' ? '删除' : 'Delete'}</button>` : ''}
+                                    <button onclick="addRemark('${docSnap.id}')" class="text-orange-500 hover:underline">${t('remark')}</button>
+                                </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    if(docTime >= startOfMonth && data.businessType === 'new_line') kpiCount++;
+                });
+
+                document.getElementById('todaySalesDisplay').innerText = "RM " + total.toFixed(2);
+                document.getElementById('todayOrdersDisplay').innerText = count;
+                document.getElementById('cashTotal').innerText = "RM " + cash.toFixed(0);
+                document.getElementById('qrTotal').innerText = "RM " + qr.toFixed(0);
+                document.getElementById('cardTotal').innerText = "RM " + card.toFixed(0);
+
+                                // 获取当前员工的目标，如果没设置过，默认 30
+                let userTarget = currentUserData.kpiTarget || 30; 
+                document.getElementById('kpiCountDisplay').innerText = `${kpiCount} / ${userTarget}`;
+                document.getElementById('kpiProgressBar').style.width = Math.min((kpiCount / userTarget) * 100, 100) + "%";
+
+                let rankHtml = "";
+                let sortedStaff = Object.entries(staffStats).sort((a, b) => b[1].amount - a[1].amount);
+                let medals = ['🏆', '🥈', '🥉'];
+                if(sortedStaff.length === 0) {
+                    rankHtml = `<p class="text-gray-400 text-center">${t('noData')}</p>`;
+                } else {
+                    sortedStaff.forEach(([email, stat], index) => {
+                        let medal = index < 3 ? medals[index] : '👤';
+                        rankHtml += `
+    <div onclick="openStaffDetail('${email}', '${stat.name.replace(/'/g, "\\'")}')" class="cursor-pointer hover:opacity-80 transition flex justify-between items-center ${index === 0 ? 'bg-yellow-50 border border-yellow-200' : 'bg-gray-50'} p-2 rounded">
+        <div class="flex items-center space-x-2">
+            <span class="text-lg">${medal}</span>
+            <div>
+                <p class="font-bold text-gray-800 text-sm">${stat.name}</p>
+                <p class="text-xs text-gray-500">${stat.orders} <span data-i18n="unitOrder">${t('unitOrder')}</span></p>
+                <!-- 👇 新增的这一行：显示个人现金收入 -->
+                <p class="text-xs font-bold text-green-600 mt-0.5">💵 Cash: RM ${stat.cash.toFixed(2)}</p>
+            </div>
+        </div>
+        <span class="font-bold text-maxis">RM ${stat.amount.toFixed(0)}</span>
+    </div>
+`;
+                    });
+                }
+                document.getElementById('teamRankingList').innerHTML = rankHtml;
+                document.getElementById('historyList').innerHTML = htmlList || '<p class="text-gray-400 text-center text-sm">No Data</p>';
+
+            } catch (error) { 
+                console.error("加载数据失败", error); 
+            }
+        }
+
+        // --- 点击员工查看明细 ---
+        window.openStaffDetail = async function(email, name) {
+                document.getElementById('staffDetailTitle').innerText = `👤 ${name} ${t('teamRank') || '业绩明细'}`;
+    
+    // 👇 新增：记录当前正在查看谁的明细，方便修改 KPI
+    window.currentViewingStaffEmail = email;
+    
+    // 👇 新增：只有 Boss 或 Supervisor 才能看到修改按钮
+    const editBtn = document.getElementById('editKpiBtn');
+    if (currentUserData.role === 'boss' || currentUserData.role === 'supervisor') {
+        editBtn.classList.remove('hidden');
+    } else {
+        editBtn.classList.add('hidden');
+    }
+
+    const list = document.getElementById('staffDetailList');
+            list.innerHTML = `<p class="text-gray-400 text-center text-sm">${t('loading')}</p>`;
+            document.getElementById('staffDetailModal').classList.remove('hidden');
+
+            try {
+                const now = new Date();
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+                const q = query(collection(db, "transactions"), orderBy("createdAt", "desc"), limit(200));
+                const querySnapshot = await getDocs(q);
+                let html = "";
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if(!data.createdAt) return;
+                    const docTime = data.createdAt.toDate().getTime();
+                    
+                    if (docTime >= startOfDay && data.userEmail === email && data.businessType !== 'boss_transfer' && data.businessType !== 'stock_balance') {
+                        let bizTransKey = 'biz' + data.businessType.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+                        let timeStr = data.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+// 👇 新增：判断支付方式
+let payIcon = data.paymentMethod === 'cash' ? '💵 CASH' : (data.paymentMethod === 'qr' ? '📱 QR' : '💳 CARD');
+
+html += `
+    <div class="border-b pb-2 mb-2">
+        <div class="flex justify-between text-sm">
+            <span class="font-bold text-gray-700">${t(bizTransKey) || data.businessType.toUpperCase()} ${data.planName ? `(${data.planName})` : ''}</span>
+            <span class="font-bold text-maxis">RM ${data.amount.toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>🕒 ${timeStr} · 📱 ${data.customerPhone || t('noPhone')}</span>
+            <!-- 👇 换成带有颜色的 payIcon -->
+            <span class="font-bold ${data.paymentMethod === 'cash' ? 'text-green-600' : ''}">${payIcon}</span>
+        </div>
+    </div>
+`;
+                    }
+                });
+
+                list.innerHTML = html || `<p class="text-gray-400 text-center text-sm">${t('noData')}</p>`;
+
+            } catch(e) {
+                list.innerHTML = `<p class="text-red-500 text-center text-sm">Load Failed: ${e.message}</p>`;
+            }
+        }; // 这里是你原本 openStaffDetail 的结束，保留它就行（你图里 1304 行上面的部分）
+
+// 👇 粘贴在这里
+window.editStaffKpi = async function() {
+    if (!window.currentViewingStaffEmail) return;
+    
+    const newKpi = prompt("请输入新的 KPI 目标 (如: 50):");
+    if (!newKpi || isNaN(newKpi)) return;
+
+    try {
+        const q = query(collection(db, "users"), where("email", "==", window.currentViewingStaffEmail));
+        const snap = await getDocs(q);
+        
+        if (!snap.empty) {
+            const userDocRef = doc(db, "users", snap.docs[0].id);
+            await updateDoc(userDocRef, { kpiTarget: parseInt(newKpi) });
+            alert("✅ KPI 修改成功！");
+            
+            if (window.currentViewingStaffEmail === auth.currentUser.email) {
+                currentUserData.kpiTarget = parseInt(newKpi);
+                loadTodayData();
+            }
+        } else {
+            alert("⚠️ 找不到该员工记录！");
+        }
+    } catch(e) {
+        alert("修改失败: " + e.message);
+    }
+};
+
+// 1. 打开交班弹窗
+window.openHandoverModal = function() {
+    document.getElementById('handoverFloat').value = 200;
+    document.getElementById('handoverModal').classList.remove('hidden');
+    calculateHandover();
+};
+
+// 2. 关闭弹窗
+window.closeHandoverModal = function() {
+    document.getElementById('handoverModal').classList.add('hidden');
+};
+
+// 3. 计算应上交金额
+window.calculateHandover = function() {
+    const todayCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
+    const todayCash = parseFloat(todayCashStr) || 0;
+    const floatAmount = parseFloat(document.getElementById('handoverFloat').value) || 0;
+    
+    document.getElementById('handoverCashTotal').innerText = `RM ${todayCash.toFixed(2)}`;
+    
+    let toSubmit = todayCash - floatAmount;
+    if (toSubmit < 0) toSubmit = 0;
+    
+    document.getElementById('handoverToSubmit').innerText = `RM ${toSubmit.toFixed(2)}`;
+};
+
+// 4. 提交交班记录
+window.submitHandover = async function() {
+    const todayCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
+    const todayCash = parseFloat(todayCashStr) || 0;
+    const floatAmount = parseFloat(document.getElementById('handoverFloat').value) || 0;
+    let toSubmit = todayCash - floatAmount;
+    if (toSubmit < 0) toSubmit = 0;
+
+    if (todayCash === 0) {
+        alert("你今天还没有收到任何现金，不需要交班哦！");
+        return;
+    }
+
+    if(!confirm(`确认交班吗？\n你应上交：RM ${toSubmit.toFixed(2)}`)) return;
+
+    try {
+        await addDoc(collection(db, "handovers"), {
+            staffName: currentUserData.name,
+            staffEmail: auth.currentUser.email,
+            totalCash: todayCash,
+            floatKept: floatAmount,
+            amountSubmitted: toSubmit,
+            createdAt: serverTimestamp()
+        });
+        
+        alert("✅ 交班记录已保存！请把大钞交给 Boss。");
+        closeHandoverModal();
+    } catch(e) {
+        alert("交班失败: " + e.message);
+    }
+};
+    </script>
+
+    <!-- 业绩明细弹窗 -->
+    <div id="staffDetailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-maxis" id="staffDetailTitle">👤 员工业绩明细</h2>
+                <button id="editKpiBtn" onclick="editStaffKpi()" class="hidden text-blue-500 hover:text-blue-700 text-sm font-bold bg-blue-50 px-2 py-1 rounded">✏️ 改KPI</button>
+    </div>
+                <button onclick="document.getElementById('staffDetailModal').classList.add('hidden')" class="text-gray-500 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <div id="staffDetailList" class="flex-1 overflow-y-auto space-y-3">
+                <!-- 动态加载 -->
+            </div>
+            <button onclick="document.getElementById('staffDetailModal').classList.add('hidden')" class="w-full bg-gray-200 py-3 rounded-lg font-bold mt-4" data-i18n="close">关闭</button>
+        </div>
+    </div>
+<!-- 交班结账弹窗 -->
+<div id="handoverModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+        <h2 class="text-xl font-bold text-maxis mb-4" data-i18n="handoverTitle">💵 交班结账</h2>
+        <div class="space-y-4">
+            <div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-800 border border-blue-200">
+                <span data-i18n="todayCashDesc">你今天一共收到了</span> <span class="font-bold text-lg" id="handoverCashTotal">RM 0.00</span> <span data-i18n="cashUnit">现金</span>。
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1" data-i18n="floatDesc">抽屉预留零钱 (Float) RM</label>
+                <input type="number" id="handoverFloat" value="200" class="w-full p-3 border rounded-lg font-bold text-lg" oninput="calculateHandover()">
+            </div>
+            <div class="bg-green-50 p-3 rounded-lg text-sm text-green-800 border border-green-200">
+                <span data-i18n="submitDesc">你应交给老板/主管的大钞：</span><br>
+                <span class="font-bold text-2xl" id="handoverToSubmit">RM 0.00</span>
+            </div>
+            <div class="flex space-x-2 mt-4">
+                <button onclick="closeHandoverModal()" class="w-1/2 bg-gray-200 py-3 rounded-lg font-bold" data-i18n="cancel">取消</button>
+                <button onclick="submitHandover()" class="w-1/2 bg-maxis text-white py-3 rounded-lg font-bold" data-i18n="confirmSubmit">确认交班</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
