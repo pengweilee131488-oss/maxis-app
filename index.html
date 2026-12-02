@@ -401,6 +401,7 @@
                 flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
                 notesTitle: "📝 团队记事本", noteTitlePh: "标题 (如: Maxis Portal)", noteContentPh: "内容 (如: 账号 xxx 密码 xxx)", saveNoteBtn: "保存笔记",
                 noNotes: "还没有任何笔记", notesLoadFail: "加载失败", noteFillAll: "请填写标题和内容", noteSaveFail: "保存失败: ", noteDelConfirm: "确定删除这条笔记吗？", noteDelFail: "删除失败", editStockTitle: "✏️ 编辑库存", stockType: "分类", stockName: "名称/型号", tagPhone: "[📱 手机] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ 未知] ", noteEditPrompt: "修改笔记内容:", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", todayCashDesc: "你今天一共收到了", cashUnit: "现金", floatDesc: "抽屉预留零钱 (Float) RM", submitDesc: "你应交给老板/主管的大钞：", confirmSubmit: "确认交班", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", openFloatLabel: "早班开店备用金 (Opening Float) RM", actualCashLabel: "你实际点数抽屉里有多少现金？RM", stockAuditTitle: "📦 库存盘点核对", stockAuditDesc: "请如实输入当前实际库存。若与系统不符，将无法交班。", sysLabel: "系统", noStockMsg: "暂无库存", drawerCashTitle: "💵 全店抽屉当前现金", collectBtn: "💰 拿钱", collectTitle: "💰 老板拿钱", currentDrawerDesc: "当前抽屉总额：", amountTakeLabel: "你拿走的金额 (RM)", confirmCollect: "确认拿走",
+                shiftLabel: "班次", shiftStatusTitle: "👀 今日交班状态",
             },
             en: {
                 subtitle: "Team Monitoring & Performance", email: "Email", password: "Password", loginBtn: "Login", logout: "Logout",
@@ -427,6 +428,7 @@
                 flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
                 notesTitle: "📝 Team Notes", noteTitlePh: "Title (e.g. Maxis Portal)", noteContentPh: "Content (e.g. ID xxx Pass xxx)", saveNoteBtn: "Save Note",
                 noNotes: "No notes yet", notesLoadFail: "Load failed", noteFillAll: "Please fill title and content", noteSaveFail: "Save failed: ", noteDelConfirm: "Delete this note?", noteDelFail: "Delete failed", editStockTitle: "✏️ Edit Stock", stockType: "Type", stockName: "Name/Model", tagPhone: "[📱 Phone] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Unknown] ", noteEditPrompt: "Edit note content:", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", todayCashDesc: "You collected a total of", cashUnit: "cash today.", floatDesc: "Float kept in drawer RM", submitDesc: "Amount to submit to Boss:", confirmSubmit: "Confirm", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", openFloatLabel: "Opening Float RM", actualCashLabel: "Actual Cash in Drawer? RM", stockAuditTitle: "📦 Stock Audit", stockAuditDesc: "Enter actual stock. Handover blocked if mismatch.", sysLabel: "Sys", noStockMsg: "No stock", drawerCashTitle: "💵 Total Drawer Cash", collectBtn: "💰 Collect", collectTitle: "💰 Boss Collect", currentDrawerDesc: "Current Drawer Total:", amountTakeLabel: "Amount to Collect (RM)", confirmCollect: "Confirm",
+                shiftLabel: "Shift", shiftStatusTitle: "👀 Shift Status",
             },
             ms: {
                 subtitle: "Sistem Pemantauan & Prestasi", email: "Emel", password: "Kata Laluan", loginBtn: "Log Masuk", logout: "Log Keluar",
@@ -453,6 +455,7 @@
                 flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
                 notesTitle: "📝 Nota Pasukan", noteTitlePh: "Tajuk (cth. Maxis Portal)", noteContentPh: "Kandungan (cth. ID xxx Pass xxx)", saveNoteBtn: "Simpan Nota",
                 noNotes: "Tiada nota lagi", notesLoadFail: "Gagal memuatkan", noteFillAll: "Sila isi tajuk dan kandungan", noteSaveFail: "Gagal menyimpan: ", noteDelConfirm: "Padam nota ini?", noteDelFail: "Gagal memadam", editStockTitle: "✏️ Edit Stok", stockType: "Kategori", stockName: "Nama/Model", tagPhone: "[📱 Telefon] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Tiada] ", noteEditPrompt: "Edit kandungan nota:", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", todayCashDesc: "Anda mengutip sejumlah", cashUnit: "tunai hari ini.", floatDesc: "Baki tunai ditinggalkan RM", submitDesc: "Jumlah untuk diserahkan kepada Boss:", confirmSubmit: "Sahkan", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", openFloatLabel: "Wang Tunai Pembukaan RM", actualCashLabel: "Jumlah tunai sebenar dalam laci? RM", stockAuditTitle: "📦 Audit Stok", stockAuditDesc: "Masukkan stok sebenar. Serah tugas disekat jika tidak padan.", sysLabel: "Sistem", noStockMsg: "Tiada stok", drawerCashTitle: "💵 Jumlah Tunai Dalam Laci", collectBtn: "💰 Ambil", collectTitle: "💰 Ambil Tunai Boss", currentDrawerDesc: "Jumlah Laci Semasa:", amountTakeLabel: "Jumlah untuk diambil (RM)", confirmCollect: "Sahkan",
+                shiftLabel: "Syif", shiftStatusTitle: "👀 Status Syif",
             }
         };
 
@@ -1083,6 +1086,43 @@ window.toggleLanguage = function() {
                 applyLanguage(); // 👈 确保有这一行！
                 loadTodayData();
                 calculateDrawerCash();
+                if(currentUserData.role === 'staff') {
+                    setTimeout(async () => {
+                        try {
+                            const now = new Date();
+                            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                            const currentHour = now.getHours();
+                            
+                            const q = query(collection(db, "handovers"), orderBy("createdAt", "desc"), limit(20));
+                            const snap = await getDocs(q);
+                            let hasOpening = false;
+                            let hasClosing = false;
+                            
+                            snap.forEach(d => {
+                                const data = d.data();
+                                if(data.createdAt && data.createdAt.toDate().getTime() >= startOfDay && data.staffEmail === user.email) {
+                                    if(data.shiftType === 'Opening') hasOpening = true;
+                                    if(data.shiftType === 'Closing') hasClosing = true;
+                                }
+                            });
+
+                            // 假设早上 10 点后还没交开店的
+                            if (currentHour >= 10 && currentHour < 16 && !hasOpening) {
+                                alert("⚠️ 系统提示：你今天还没有填写早班开店（Opening）。\n请点击右上角的 💵 交班 按钮，确认抽屉备用金和库存。");
+                                openHandoverModal();
+                                document.getElementById('handoverShift').value = 'Opening';
+                            }
+                            
+                            // 假设晚上 8 点后还没交闭店的
+                            if (currentHour >= 20 && !hasClosing) {
+                                alert("⚠️ 系统提示：现在已经快闭店了，你还没有进行晚班闭店（Closing）交班！\n请立刻点击右上角的 💵 交班 按钮，核对现金和库存。");
+                                openHandoverModal();
+                                document.getElementById('handoverShift').value = 'Closing';
+                            }
+                        } catch(e) { console.log("提醒检查失败", e); }
+                    }, 2000);
+                }
+
             } else {
                 document.getElementById('loginSection').classList.remove('hidden');
                 document.getElementById('dashboardSection').classList.add('hidden');
@@ -1380,19 +1420,38 @@ window.editStaffKpi = async function() {
     }
 };
 
-// 1. 打开交班弹窗并加载库存
+// 1. 打开交班弹窗并加载库存 (自动带出昨日备用金)
 window.openHandoverModal = async function() {
-    document.getElementById('handoverOpenFloat').value = 200; 
     document.getElementById('handoverActualCash').value = "";
     document.getElementById('handoverModal').classList.remove('hidden');
     document.getElementById('handoverStockList').innerHTML = `<p class="text-gray-400 text-xs">加载库存中...</p>`;
     
+    // 👇 自动读取昨天的结余作为 Opening Float
+    let lastRemainingCash = 0;
+    try {
+        const q = query(collection(db, "handovers"), orderBy("createdAt", "desc"), limit(1));
+        const snap = await getDocs(q);
+        if(!snap.empty) {
+            const latestData = snap.docs[0].data();
+            if(latestData.type === 'shift_handover') {
+                lastRemainingCash = latestData.actualCash || 0;
+            } else if(latestData.type === 'boss_collect') {
+                lastRemainingCash = latestData.remainingCash || 0;
+            }
+        }
+    } catch(e) { console.log("获取历史金额失败", e); }
+
+    // 自动填入备用金：如果昨天剩了 380 就填 380，否则默认 200
+    document.getElementById('handoverOpenFloat').value = lastRemainingCash > 0 ? lastRemainingCash : 200; 
+
+    // 默认选中的班次
+    document.getElementById('handoverShift').value = 'Opening';
+
     try {
         const snap = await getDocs(collection(db, "inventory"));
         let html = "";
         snap.forEach(d => {
             const data = d.data();
-            // 只盘点手机和SIM卡
             if(data.type === 'phone' || data.type === 'sim') {
                 const currentQty = data.outletQty || 0;
                 html += `
@@ -1408,7 +1467,7 @@ window.openHandoverModal = async function() {
             }
         });
         document.getElementById('handoverStockList').innerHTML = html || `<p class="text-gray-400 text-xs">${t('noStockMsg')}</p>`;
-    } catch(e) {   // 👈 看到了吗？这个 catch 就是救命稻草！
+    } catch(e) {
         document.getElementById('handoverStockList').innerHTML = `<p class="text-red-500 text-xs">加载失败</p>`;
     }
     calculateHandover();
@@ -1495,6 +1554,7 @@ window.submitHandover = async function() {
         // 👇 改动在这里：我们记录的不是“上缴金额”，而是“抽屉里留了多少钱”
         await addDoc(collection(db, "handovers"), {
             type: 'shift_handover',       // 区分类型：员工交接
+            shiftType: document.getElementById('handoverShift').value,
             staffName: currentUserData.name,
             staffEmail: auth.currentUser.email,
             systemCash: systemCash,       // 系统算出来的今日现金销售额
@@ -1511,39 +1571,85 @@ window.submitHandover = async function() {
     }
 };
 // 1. 计算“全店抽屉现金”并显示卡片
+// 1. 计算“全店抽屉现金” + 统计今日交班状态
 window.calculateDrawerCash = async function() {
-    // 只有 Boss 才能看到这个卡片
-    if (currentUserData.role !== 'boss') {
+    // 只有 Boss 或 Supervisor 才能看到这两个卡片
+    if (currentUserData.role !== 'boss' && currentUserData.role !== 'supervisor') {
         document.getElementById('bossDrawerCard').classList.add('hidden');
+        document.getElementById('managerStatusCard').classList.add('hidden');
         return;
     } else {
         document.getElementById('bossDrawerCard').classList.remove('hidden');
+        document.getElementById('managerStatusCard').classList.remove('hidden');
     }
 
+    // --- 1. 算全店抽屉现金 ---
     try {
-        // 简化算法：只看最新的一条记录（交班或拿钱）
         const q = query(collection(db, "handovers"), orderBy("createdAt", "desc"), limit(1));
         const snap = await getDocs(q);
-        
         if(!snap.empty) {
             const latestData = snap.docs[0].data();
-            // 如果是交班记录，抽屉金额就是 actualCash
             if(latestData.type === 'shift_handover') {
                 document.getElementById('drawerCashTotal').innerText = `RM ${(latestData.actualCash || 0).toFixed(2)}`;
             } 
-            // 如果是老板拿钱，抽屉剩下的是 remainingCash
             if(latestData.type === 'boss_collect') {
                 document.getElementById('drawerCashTotal').innerText = `RM ${(latestData.remainingCash || 0).toFixed(2)}`;
             }
         } else {
             document.getElementById('drawerCashTotal').innerText = `RM 0.00`;
         }
-    } catch(e) {
-         console.log("抽屉计算失败", e);
-    }
+    } catch(e) { console.log("抽屉计算失败", e); }
+
+    // --- 2. 统计今日交班状态 ---
+    try {
+        const now = new Date();
+        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        
+        const handSnap = await getDocs(query(collection(db, "handovers"), orderBy("createdAt", "desc")));
+        let todayRecords = [];
+        handSnap.forEach(d => {
+            const data = d.data();
+            if(data.createdAt && data.createdAt.toDate().getTime() >= startOfDay && data.type === 'shift_handover') {
+                todayRecords.push(data);
+            }
+        });
+
+        const txSnap = await getDocs(query(collection(db, "transactions"), orderBy("createdAt", "desc"), limit(200)));
+        let todayStaff = new Set();
+        txSnap.forEach(d => {
+            const data = d.data();
+            if(data.createdAt && data.createdAt.toDate().getTime() >= startOfDay) {
+                todayStaff.add(JSON.stringify({email: data.userEmail, name: data.userName}));
+            }
+        });
+
+        let statusHtml = "";
+        if(todayStaff.size === 0) {
+            statusHtml = `<p class="text-gray-400">今日暂无员工交易记录</p>`;
+        } else {
+            todayStaff.forEach(staffStr => {
+                const staff = JSON.parse(staffStr);
+                const opening = todayRecords.find(r => r.staffEmail === staff.email && r.shiftType === 'Opening');
+                const closing = todayRecords.find(r => r.staffEmail === staff.email && r.shiftType === 'Closing');
+
+                let openStatus = opening ? `<span class="text-green-600 font-bold">✅ 已交 (${opening.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})</span>` : `<span class="text-red-500 font-bold">❌ 未交</span>`;
+                let closeStatus = closing ? `<span class="text-green-600 font-bold">✅ 已交 (${closing.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})</span>` : `<span class="text-red-500 font-bold">❌ 未交</span>`;
+
+                statusHtml += `
+                    <div class="flex justify-between items-center bg-gray-50 p-2 rounded border mb-1">
+                        <span class="font-bold text-gray-700">${staff.name}</span>
+                        <div class="text-xs flex space-x-2">
+                            <span>开店: ${openStatus}</span>
+                            <span>闭店: ${closeStatus}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        document.getElementById('shiftStatusList').innerHTML = statusHtml;
+    } catch(e) { console.log("交班状态统计失败", e); }
 };
 
-// 2. 打开拿钱弹窗
 // 2. 打开拿钱弹窗 (老板直连版)
 window.openCollectModal = function() {
     // 获取当前抽屉金额（如果为 0，说明员工还没交班）
@@ -1632,6 +1738,14 @@ window.submitCollect = async function() {
             <div>
                 <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="openFloatLabel">早班开店备用金 (Opening Float) RM</label>
                 <input type="number" id="handoverOpenFloat" value="200" class="w-full p-2 border rounded-lg font-bold" oninput="calculateHandover()">
+            </div>
+                        <!-- 👇 新增：班次选择 -->
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="shiftLabel">班次 (Shift)</label>
+                <select id="handoverShift" class="w-full p-2 border rounded-lg font-bold">
+                    <option value="Opening">🌅 开店 / 早班 (Opening)</option>
+                    <option value="Closing">🌙 闭店 / 晚班 (Closing)</option>
+                </select>
             </div>
 
             <!-- 系统记录金额 -->
