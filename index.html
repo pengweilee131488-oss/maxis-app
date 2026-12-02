@@ -60,6 +60,16 @@
 
         <div class="p-4 max-w-md mx-auto space-y-4">
             <!-- 销售 Summary -->
+                        <!-- 👇 老板专属：全店抽屉总现金 -->
+            <div id="bossDrawerCard" class="bg-green-100 rounded-xl shadow p-4 border-l-4 border-green-600 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="font-bold text-green-900 mb-1" data-i18n="drawerCashTitle">💵 全店抽屉当前现金</h2>
+                        <p class="text-3xl font-bold text-green-700" id="drawerCashTotal">RM 0.00</p>
+                    </div>
+                    <button onclick="openCollectModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow" data-i18n="collectBtn">💰 拿钱</button>
+                </div>
+            </div>
             <div class="bg-white rounded-xl shadow p-4 border-l-4 border-maxis">
                 <h2 class="font-bold text-gray-800 mb-1" data-i18n="salesSummary">💰 今日销售 Summary</h2>
                 <div class="flex items-end justify-between mb-2">
@@ -390,7 +400,7 @@
                 stockDeductSection: "📦 卖出门店库存 (可留空)", takePhone: "📱 拿手机 (台)", takeSim: "📶 拿 SIM 卡 (张)", takeFlexi: "💳 卖 Flexi (RM)",
                 flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
                 notesTitle: "📝 团队记事本", noteTitlePh: "标题 (如: Maxis Portal)", noteContentPh: "内容 (如: 账号 xxx 密码 xxx)", saveNoteBtn: "保存笔记",
-                noNotes: "还没有任何笔记", notesLoadFail: "加载失败", noteFillAll: "请填写标题和内容", noteSaveFail: "保存失败: ", noteDelConfirm: "确定删除这条笔记吗？", noteDelFail: "删除失败", editStockTitle: "✏️ 编辑库存", stockType: "分类", stockName: "名称/型号", tagPhone: "[📱 手机] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ 未知] ", noteEditPrompt: "修改笔记内容:", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", todayCashDesc: "你今天一共收到了", cashUnit: "现金", floatDesc: "抽屉预留零钱 (Float) RM", submitDesc: "你应交给老板/主管的大钞：", confirmSubmit: "确认交班", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", openFloatLabel: "早班开店备用金 (Opening Float) RM", actualCashLabel: "你实际点数抽屉里有多少现金？RM", stockAuditTitle: "📦 库存盘点核对", stockAuditDesc: "请如实输入当前实际库存。若与系统不符，将无法交班。", sysLabel: "系统", noStockMsg: "暂无库存",
+                noNotes: "还没有任何笔记", notesLoadFail: "加载失败", noteFillAll: "请填写标题和内容", noteSaveFail: "保存失败: ", noteDelConfirm: "确定删除这条笔记吗？", noteDelFail: "删除失败", editStockTitle: "✏️ 编辑库存", stockType: "分类", stockName: "名称/型号", tagPhone: "[📱 手机] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ 未知] ", noteEditPrompt: "修改笔记内容:", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", todayCashDesc: "你今天一共收到了", cashUnit: "现金", floatDesc: "抽屉预留零钱 (Float) RM", submitDesc: "你应交给老板/主管的大钞：", confirmSubmit: "确认交班", handoverBtn: "💵 交班", handoverTitle: "💵 交班结账", openFloatLabel: "早班开店备用金 (Opening Float) RM", actualCashLabel: "你实际点数抽屉里有多少现金？RM", stockAuditTitle: "📦 库存盘点核对", stockAuditDesc: "请如实输入当前实际库存。若与系统不符，将无法交班。", sysLabel: "系统", noStockMsg: "暂无库存", drawerCashTitle: "💵 全店抽屉当前现金", collectBtn: "💰 拿钱", collectTitle: "💰 老板拿钱", currentDrawerDesc: "当前抽屉总额：", amountTakeLabel: "你拿走的金额 (RM)", confirmCollect: "确认拿走",
             },
             en: {
                 subtitle: "Team Monitoring & Performance", email: "Email", password: "Password", loginBtn: "Login", logout: "Logout",
@@ -416,7 +426,7 @@
                 stockDeductSection: "📦 Sell from Outlet Stock (Optional)", takePhone: "📱 Phone (Qty)", takeSim: "📶 SIM (Qty)", takeFlexi: "💳 Flexi (RM)",
                 flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
                 notesTitle: "📝 Team Notes", noteTitlePh: "Title (e.g. Maxis Portal)", noteContentPh: "Content (e.g. ID xxx Pass xxx)", saveNoteBtn: "Save Note",
-                noNotes: "No notes yet", notesLoadFail: "Load failed", noteFillAll: "Please fill title and content", noteSaveFail: "Save failed: ", noteDelConfirm: "Delete this note?", noteDelFail: "Delete failed", editStockTitle: "✏️ Edit Stock", stockType: "Type", stockName: "Name/Model", tagPhone: "[📱 Phone] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Unknown] ", noteEditPrompt: "Edit note content:", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", todayCashDesc: "You collected a total of", cashUnit: "cash today.", floatDesc: "Float kept in drawer RM", submitDesc: "Amount to submit to Boss:", confirmSubmit: "Confirm", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", openFloatLabel: "Opening Float RM", actualCashLabel: "Actual Cash in Drawer? RM", stockAuditTitle: "📦 Stock Audit", stockAuditDesc: "Enter actual stock. Handover blocked if mismatch.", sysLabel: "Sys", noStockMsg: "No stock",
+                noNotes: "No notes yet", notesLoadFail: "Load failed", noteFillAll: "Please fill title and content", noteSaveFail: "Save failed: ", noteDelConfirm: "Delete this note?", noteDelFail: "Delete failed", editStockTitle: "✏️ Edit Stock", stockType: "Type", stockName: "Name/Model", tagPhone: "[📱 Phone] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Unknown] ", noteEditPrompt: "Edit note content:", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", todayCashDesc: "You collected a total of", cashUnit: "cash today.", floatDesc: "Float kept in drawer RM", submitDesc: "Amount to submit to Boss:", confirmSubmit: "Confirm", handoverBtn: "💵 Handover", handoverTitle: "💵 Handover", openFloatLabel: "Opening Float RM", actualCashLabel: "Actual Cash in Drawer? RM", stockAuditTitle: "📦 Stock Audit", stockAuditDesc: "Enter actual stock. Handover blocked if mismatch.", sysLabel: "Sys", noStockMsg: "No stock", drawerCashTitle: "💵 Total Drawer Cash", collectBtn: "💰 Collect", collectTitle: "💰 Boss Collect", currentDrawerDesc: "Current Drawer Total:", amountTakeLabel: "Amount to Collect (RM)", confirmCollect: "Confirm",
             },
             ms: {
                 subtitle: "Sistem Pemantauan & Prestasi", email: "Emel", password: "Kata Laluan", loginBtn: "Log Masuk", logout: "Log Keluar",
@@ -442,7 +452,7 @@
                 stockDeductSection: "📦 Jual dari Stok Outlet (Pilihan)", takePhone: "📱 Telefon (Qty)", takeSim: "📶 SIM (Qty)", takeFlexi: "💳 Flexi (RM)",
                 flexiPrepaid: "Prepaid Flexi", flexiPostpaid: "Postpaid Flexi",
                 notesTitle: "📝 Nota Pasukan", noteTitlePh: "Tajuk (cth. Maxis Portal)", noteContentPh: "Kandungan (cth. ID xxx Pass xxx)", saveNoteBtn: "Simpan Nota",
-                noNotes: "Tiada nota lagi", notesLoadFail: "Gagal memuatkan", noteFillAll: "Sila isi tajuk dan kandungan", noteSaveFail: "Gagal menyimpan: ", noteDelConfirm: "Padam nota ini?", noteDelFail: "Gagal memadam", editStockTitle: "✏️ Edit Stok", stockType: "Kategori", stockName: "Nama/Model", tagPhone: "[📱 Telefon] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Tiada] ", noteEditPrompt: "Edit kandungan nota:", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", todayCashDesc: "Anda mengutip sejumlah", cashUnit: "tunai hari ini.", floatDesc: "Baki tunai ditinggalkan RM", submitDesc: "Jumlah untuk diserahkan kepada Boss:", confirmSubmit: "Sahkan", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", openFloatLabel: "Wang Tunai Pembukaan RM", actualCashLabel: "Jumlah tunai sebenar dalam laci? RM", stockAuditTitle: "📦 Audit Stok", stockAuditDesc: "Masukkan stok sebenar. Serah tugas disekat jika tidak padan.", sysLabel: "Sistem", noStockMsg: "Tiada stok",
+                noNotes: "Tiada nota lagi", notesLoadFail: "Gagal memuatkan", noteFillAll: "Sila isi tajuk dan kandungan", noteSaveFail: "Gagal menyimpan: ", noteDelConfirm: "Padam nota ini?", noteDelFail: "Gagal memadam", editStockTitle: "✏️ Edit Stok", stockType: "Kategori", stockName: "Nama/Model", tagPhone: "[📱 Telefon] ", tagSim: "[📶 SIM] ", tagUnknown: "[❓ Tiada] ", noteEditPrompt: "Edit kandungan nota:", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", todayCashDesc: "Anda mengutip sejumlah", cashUnit: "tunai hari ini.", floatDesc: "Baki tunai ditinggalkan RM", submitDesc: "Jumlah untuk diserahkan kepada Boss:", confirmSubmit: "Sahkan", handoverBtn: "💵 Serah Tugas", handoverTitle: "💵 Serah Tugas", openFloatLabel: "Wang Tunai Pembukaan RM", actualCashLabel: "Jumlah tunai sebenar dalam laci? RM", stockAuditTitle: "📦 Audit Stok", stockAuditDesc: "Masukkan stok sebenar. Serah tugas disekat jika tidak padan.", sysLabel: "Sistem", noStockMsg: "Tiada stok", drawerCashTitle: "💵 Jumlah Tunai Dalam Laci", collectBtn: "💰 Ambil", collectTitle: "💰 Ambil Tunai Boss", currentDrawerDesc: "Jumlah Laci Semasa:", amountTakeLabel: "Jumlah untuk diambil (RM)", confirmCollect: "Sahkan",
             }
         };
 
@@ -1072,6 +1082,7 @@ window.toggleLanguage = function() {
                 }
                 applyLanguage(); // 👈 确保有这一行！
                 loadTodayData();
+                calculateDrawerCash();
             } else {
                 document.getElementById('loginSection').classList.remove('hidden');
                 document.getElementById('dashboardSection').classList.add('hidden');
@@ -1121,18 +1132,19 @@ window.toggleLanguage = function() {
             }
         }
 
-        // --- 新增的编辑笔记函数 ---
-        window.editNote = async function(id, oldContent) {
-            const newContent = prompt(t('noteEditPrompt'), oldContent);
-            if (newContent === null || newContent.trim() === "" || newContent === oldContent) return;
-            try {
-                await updateDoc(doc(db, "team_notes", id), { content: newContent.trim() });
-                alert("✅ 修改成功！");
-                loadNotes();
-            } catch(e) {
-                alert("修改失败: " + e.message);
-            }
-        };
+window.editNote = async function(id) {
+    // 直接弹出输入框，获取新的内容
+    const newContent = prompt("请修改笔记内容:");
+    if (newContent === null || newContent.trim() === "") return;
+    
+    try {
+        await updateDoc(doc(db, "team_notes", id), { content: newContent.trim() });
+        alert("✅ 修改成功！");
+        loadNotes();
+    } catch(e) {
+        alert("修改失败: " + e.message);
+    }
+};
 
         window.addNote = async function() {
             const title = document.getElementById('newNoteTitle').value.trim();
@@ -1447,7 +1459,7 @@ window.calculateHandover = function() {
     });
 };
 
-// 4. 提交（强制拦截库存不符）
+// 4. 提交（强制拦截库存不符，且改为只记录“抽屉移交”，不扣钱）
 window.submitHandover = async function() {
     const systemCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
     const systemCash = parseFloat(systemCashStr) || 0;
@@ -1459,7 +1471,7 @@ window.submitHandover = async function() {
         return;
     }
 
-    // 库存拦截器：如果数字不对，直接报错退回
+    // 库存拦截器（保持不变，必须拦住库存不符的人）
     const inputs = document.querySelectorAll('.stock-audit-input');
     let stockErrors = [];
     inputs.forEach(input => {
@@ -1476,26 +1488,105 @@ window.submitHandover = async function() {
     }
 
     const actualCash = parseFloat(actualInput) || 0;
-    let realSubmit = actualCash - openFloat;
-    if (realSubmit < 0) realSubmit = 0;
 
-    if(!confirm(`确认交班吗？\n应上交：RM ${realSubmit.toFixed(2)}\n库存已核对无误。`)) return;
+    if(!confirm(`确认交班吗？\n抽屉实际总金额：RM ${actualCash.toFixed(2)}\n（系统记录今日销售现金为：RM ${systemCash.toFixed(2)}）\n库存已核对无误。`)) return;
+
+    try {
+        // 👇 改动在这里：我们记录的不是“上缴金额”，而是“抽屉里留了多少钱”
+        await addDoc(collection(db, "handovers"), {
+            type: 'shift_handover',       // 区分类型：员工交接
+            staffName: currentUserData.name,
+            staffEmail: auth.currentUser.email,
+            systemCash: systemCash,       // 系统算出来的今日现金销售额
+            actualCash: actualCash,       // 员工点算的抽屉总现金（含备用金）
+            difference: systemCash - (actualCash - openFloat), // 差异
+            createdAt: serverTimestamp()
+        });
+        
+        alert("✅ 交班核对已保存！请把抽屉移交给下一班。");
+        closeHandoverModal();
+        loadTodayData(); 
+    } catch(e) {
+        alert("交班失败: " + e.message);
+    }
+};
+// 1. 计算“全店抽屉现金”并显示卡片
+window.calculateDrawerCash = async function() {
+    // 只有 Boss 才能看到这个卡片
+    if (currentUserData.role !== 'boss') {
+        document.getElementById('bossDrawerCard').classList.add('hidden');
+        return;
+    } else {
+        document.getElementById('bossDrawerCard').classList.remove('hidden');
+    }
+
+    try {
+        // 简化算法：只看最新的一条记录（交班或拿钱）
+        const q = query(collection(db, "handovers"), orderBy("createdAt", "desc"), limit(1));
+        const snap = await getDocs(q);
+        
+        if(!snap.empty) {
+            const latestData = snap.docs[0].data();
+            // 如果是交班记录，抽屉金额就是 actualCash
+            if(latestData.type === 'shift_handover') {
+                document.getElementById('drawerCashTotal').innerText = `RM ${(latestData.actualCash || 0).toFixed(2)}`;
+            } 
+            // 如果是老板拿钱，抽屉剩下的是 remainingCash
+            if(latestData.type === 'boss_collect') {
+                document.getElementById('drawerCashTotal').innerText = `RM ${(latestData.remainingCash || 0).toFixed(2)}`;
+            }
+        } else {
+            document.getElementById('drawerCashTotal').innerText = `RM 0.00`;
+        }
+    } catch(e) {
+         console.log("抽屉计算失败", e);
+    }
+};
+
+// 2. 打开拿钱弹窗
+window.openCollectModal = function() {
+    const currentTotalStr = document.getElementById('drawerCashTotal').innerText.replace('RM ', '');
+    document.getElementById('collectCurrentCash').innerText = `RM ${currentTotalStr}`;
+    document.getElementById('collectAmount').value = "";
+    document.getElementById('collectModal').classList.remove('hidden');
+};
+
+window.closeCollectModal = function() {
+    document.getElementById('collectModal').classList.add('hidden');
+};
+
+// 3. 提交拿钱
+window.submitCollect = async function() {
+    const currentTotal = parseFloat(document.getElementById('drawerCashTotal').innerText.replace('RM ', '')) || 0;
+    const takeAmount = parseFloat(document.getElementById('collectAmount').value) || 0;
+
+    if (takeAmount <= 0) {
+        alert("请输入正确的拿走金额！");
+        return;
+    }
+    if (takeAmount > currentTotal) {
+        alert(`抽屉里只有 RM ${currentTotal.toFixed(2)}，不能拿超过这个数！`);
+        return;
+    }
+
+    const remainingCash = currentTotal - takeAmount;
+
+    if(!confirm(`确认拿走 RM ${takeAmount.toFixed(2)} 吗？\n抽屉里将剩下：RM ${remainingCash.toFixed(2)}`)) return;
 
     try {
         await addDoc(collection(db, "handovers"), {
+            type: 'boss_collect',          
+            amountCollected: takeAmount,   
+            remainingCash: remainingCash,  
             staffName: currentUserData.name,
-            staffEmail: auth.currentUser.email,
-            systemCash: systemCash,
-            openFloat: openFloat,
-            actualCash: actualCash,
-            amountSubmitted: realSubmit,
-            difference: systemCash - realSubmit,
             createdAt: serverTimestamp()
         });
-        alert("✅ 交班记录已保存！");
-        closeHandoverModal();
+        
+        alert("✅ 记录成功！");
+        closeCollectModal();
+        calculateDrawerCash(); // 刷新一下主页上的金额
     } catch(e) {
-        alert("交班失败: " + e.message);
+        alert("拿钱记录失败: " + e.message);
     }
 };
     </script>
@@ -1562,5 +1653,24 @@ window.submitHandover = async function() {
         </div>
     </div>
 </div>
+    <!-- 👇 老板拿钱弹窗 -->
+    <div id="collectModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+            <h2 class="text-xl font-bold text-green-700 mb-4" data-i18n="collectTitle">💰 老板拿钱</h2>
+            <div class="space-y-4 text-sm">
+                <div class="bg-green-50 p-3 rounded-lg text-green-800 border border-green-200">
+                    <span data-i18n="currentDrawerDesc">当前抽屉总额：</span> <span class="font-bold text-lg" id="collectCurrentCash">RM 0.00</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="amountTakeLabel">你拿走的金额 (RM)</label>
+                    <input type="number" id="collectAmount" class="w-full p-2 border rounded-lg font-bold text-lg" placeholder="0.00">
+                </div>
+                <div class="flex space-x-2 mt-4">
+                    <button onclick="closeCollectModal()" class="w-1/2 bg-gray-200 py-3 rounded-lg font-bold" data-i18n="cancel">取消</button>
+                    <button onclick="submitCollect()" class="w-1/2 bg-green-600 text-white py-3 rounded-lg font-bold" data-i18n="confirmCollect">确认拿走</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
