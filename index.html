@@ -1544,9 +1544,25 @@ window.calculateDrawerCash = async function() {
 };
 
 // 2. 打开拿钱弹窗
+// 2. 打开拿钱弹窗 (老板直连版)
 window.openCollectModal = function() {
-    const currentTotalStr = document.getElementById('drawerCashTotal').innerText.replace('RM ', '');
-    document.getElementById('collectCurrentCash').innerText = `RM ${currentTotalStr}`;
+    // 获取当前抽屉金额（如果为 0，说明员工还没交班）
+    let currentTotalStr = document.getElementById('drawerCashTotal').innerText.replace('RM ', '');
+    let currentTotal = parseFloat(currentTotalStr) || 0;
+
+    // 👇 如果是 Boss，且抽屉是空的，就自动抓取“今日现金销售额”作为可拿金额
+    if (currentUserData.role === 'boss' && currentTotal === 0) {
+        const todayCashStr = document.getElementById('cashTotal').innerText.replace('RM ', '');
+        const todayCash = parseFloat(todayCashStr) || 0;
+        if (todayCash > 0) {
+            // 把今日销售额当做抽屉里的钱
+            currentTotal = todayCash;
+            alert(`店员还没交班，系统已自动读取今日现金销售额：RM ${todayCash.toFixed(2)}。\n请核对抽屉现金后再拿钱。`);
+        }
+    }
+
+    // 将最终算出的金额显示在弹窗里
+    document.getElementById('collectCurrentCash').innerText = `RM ${currentTotal.toFixed(2)}`;
     document.getElementById('collectAmount').value = "";
     document.getElementById('collectModal').classList.remove('hidden');
 };
