@@ -1422,7 +1422,13 @@ window.editStaffKpi = async function() {
 
 // 1. 打开交班弹窗并加载库存 (自动带出昨日备用金)
 window.openHandoverModal = async function() {
-    document.getElementById('handoverActualCash').value = "";
+    // 👇 自动判断班次：中午 12 点之前或下午 6 点之后自动选班次
+    const currentHour = new Date().getHours();
+    if (currentHour < 12) {
+        document.getElementById('handoverShift').value = 'Opening'; // 早上自动选开店
+    } else {
+        document.getElementById('handoverShift').value = 'Closing'; // 下午或晚上自动选闭店/交接
+    }
     document.getElementById('handoverModal').classList.remove('hidden');
     document.getElementById('handoverStockList').innerHTML = `<p class="text-gray-400 text-xs">加载库存中...</p>`;
     
@@ -1548,7 +1554,7 @@ window.submitHandover = async function() {
 
     const actualCash = parseFloat(actualInput) || 0;
 
-    if(!confirm(`确认交班吗？\n抽屉实际总金额：RM ${actualCash.toFixed(2)}\n（系统记录今日销售现金为：RM ${systemCash.toFixed(2)}）\n库存已核对无误。`)) return;
+        if(!confirm(`确认交班吗？\n抽屉实际总金额：RM ${actualCash.toFixed(2)}\n系统记录今日销售现金为：RM ${systemCash.toFixed(2)}\n\n⚠️ 请注意：提交后即代表你已确认【现金】与【库存】均核对无误。`)) return;
 
     try {
         // 👇 改动在这里：我们记录的不是“上缴金额”，而是“抽屉里留了多少钱”
@@ -1563,7 +1569,7 @@ window.submitHandover = async function() {
             createdAt: serverTimestamp()
         });
         
-        alert("✅ 交班核对已保存！请把抽屉移交给下一班。");
+        alert("✅ 交班成功！\n现金和库存均已核对无误。");
         closeHandoverModal();
         loadTodayData(); 
     } catch(e) {
@@ -1743,8 +1749,8 @@ window.submitCollect = async function() {
             <div>
                 <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="shiftLabel">班次 (Shift)</label>
                 <select id="handoverShift" class="w-full p-2 border rounded-lg font-bold">
-                    <option value="Opening">🌅 开店 / 早班 (Opening)</option>
-                    <option value="Closing">🌙 闭店 / 晚班 (Closing)</option>
+                <option value="Opening">🌅 早班交接 / 开店 (Opening)</option>
+                <option value="Closing">🌙 晚班交接 / 闭店 (Closing)</option>
                 </select>
             </div>
 
